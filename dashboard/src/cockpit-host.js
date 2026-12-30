@@ -11,7 +11,7 @@ function createCockpitHost(profile, storage, openConversation) {
     const now = new Date().toTimeString().slice(0, 5);
     if (start && end && start !== end && (start < end ? start <= now && now < end : now >= start || now < end)) return;
     try {
-      const notice = new Notification("Your response is ready in QG", { tag: "hermes-qg:" + profile + ":" + id });
+      const notice = new Notification("Your response is ready in H3 Deck", { tag: "hermes-qg:" + profile + ":" + id });
       notice.onclick = () => { window.focus(); openConversation(id); notice.close(); };
     } catch { /* Some mobile hosts require a service worker for notifications. */ }
   }
@@ -262,10 +262,10 @@ function CockpitFrame({ profile }) {
   return h(SDK.React.Fragment, null,
     (webapp || !SDK.qgDesktop) && window.isSecureContext && h(QgInstall, { key: assetRoot, assetRoot, manifest }),
     failed && h("div", { className: "hqg-banner", role: "alert" },
-    h("p", null, "This Hermes host can't load the QG files. Open QG in Hermes Dashboard."),
+    h("p", null, "This Hermes host can't load the H3 Deck files. Open H3 Deck in Hermes Dashboard."),
     h("button", { type: "button", onClick: () => { setFailed(false); setRetry(value => value + 1); } }, "Retry")),
     h("iframe", {
-    ref: frame, hidden: failed, title: "QG for Hermes", className: "hqg-cockpit-frame",
+    ref: frame, hidden: failed, title: "H3 Deck", className: "hqg-cockpit-frame",
     allow: "microphone 'self'",
     sandbox: "allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads",
   }));

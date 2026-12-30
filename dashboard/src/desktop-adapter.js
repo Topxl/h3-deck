@@ -8,7 +8,7 @@ let desktopContext;
 
 function desktopPath(path) {
   const url = new URL(path, window.location.origin);
-  if (url.origin !== window.location.origin) throw new Error("Invalid QG endpoint");
+  if (url.origin !== window.location.origin) throw new Error("Invalid H3 Deck endpoint");
   const plugin = "/api/plugins/hermes-qg/";
   let endpoint;
   const pluginRoute = url.pathname.startsWith(plugin) ? url.pathname.slice(plugin.length) : "";
@@ -19,7 +19,7 @@ function desktopPath(path) {
   else if (["/api/model/options", "/api/model/info", "/api/model/set"].includes(url.pathname)) endpoint = url.pathname.slice(4);
   else if (url.pathname === "/api/sessions" || url.pathname === "/api/sessions/search"
     || /^\/api\/sessions\/[^/]+(?:\/(?:messages|mutation-snapshot))?$/.test(url.pathname)) endpoint = url.pathname.slice(4);
-  else throw new Error("Unsupported QG endpoint");
+  else throw new Error("Unsupported H3 Deck endpoint");
   // The desktop host supplies the authenticated agent scope to ctx.rest.
   url.searchParams.delete("profile");
   return endpoint + url.search;
@@ -88,13 +88,13 @@ function resumeInstalledWebapp() {
 
 export default {
   id: "hermes-qg",
-  name: "QG for Hermes",
+  name: "H3 Deck",
   description: "Project activity, conversations and model spend",
   register(context) {
     desktopContext = context;
     context.registerMany([
       { id: "workspace", area: ROUTES_AREA, data: { path: "/qg" }, render: () => DesktopReact.createElement(DesktopQG) },
-      { id: "navigation", area: SIDEBAR_NAV_AREA, data: { path: "/qg", label: "QG", codicon: "project" } },
+      { id: "navigation", area: SIDEBAR_NAV_AREA, data: { path: "/qg", label: "H3 Deck", codicon: "project" } },
     ]);
     window.setTimeout(resumeInstalledWebapp, 0);
   },

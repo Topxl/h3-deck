@@ -84,7 +84,9 @@
   // « claude-opus-5-6@ami » -> « Opus 5.6 », « gpt-6.2-sol » -> « Sol 6.2 » ; le logo dit la maison, le compte se dit à part.
   const nomModele = (m) => m.replace(/^.*\//, "").replace(/[@[:].*$/, "").replace(/-toolrelay$/, "").replace(/-\d{8}$/, "").replace(/^claude-/, "").replace(/^gpt-([\d.]+)-([a-z]+)$/, "$2 $1").replace(/(\d)-(?=\d)/g, "$1.").replace(/^gpt-/, "GPT_").replace(/-/g, " ").replace("_", "-").replace(/(^|\s)[a-z]/g, (l) => l.toUpperCase());
   // Qui a lancé la tâche, puis qui travaille vraiment : Hermès peut lancer une carte que Claude Code exécute.
-  const lanceur = (c) => c.lance || (c.ouvrir_topic ? "Telegram" : c.topic || (c.id.startsWith("t_") ? "Hermes" : ""));
+  const sujetChat = (c) => c.topic === "QG Chat" || c.topic === "Chat du QG";
+  const nomSujet = (c) => sujetChat(c) ? "H3 Deck Chat" : c.topic;
+  const lanceur = (c) => c.lance || (c.ouvrir_topic ? "Telegram" : nomSujet(c) || (c.id.startsWith("t_") ? "Hermes" : ""));
   const lancee = (c) => (lanceur(c) ? "Started " + (lanceur(c) === "Hermès" || lanceur(c) === "Hermes" ? "by Hermes" : "from " + lanceur(c)) : null);
   const ouvrier = (c) => nomAgent(c.travaille || c.agent);
   // Le logo dit qui travaille ; le nom reste au survol et au lecteur d'écran. Un profil Hermès porte le logo Hermès.
@@ -248,7 +250,7 @@
         }),
         detailAgent: (c, retour) => noeud("div", { class: "cap-corps-agent" },
           noeud("p", {}, (lancee(c) ? lancee(c) + ". " : "") + ouvrier(c) + " is working."),
-          noeud("p", {}, [c.ouvrir_topic && c.topic, c.fournisseur && "via " + via(c.fournisseur), c.source, c.action].filter(Boolean).join(" · ")),
+          noeud("p", {}, [c.ouvrir_topic && nomSujet(c), c.fournisseur && "via " + via(c.fournisseur), c.source, c.action].filter(Boolean).join(" · ")),
           c.rattachement ? noeud("p", { class: "cap-absence" }, c.rattachement) : null,
           ...actionsTravail(c, true, retour)),
       });
@@ -320,7 +322,7 @@
         travaille.corps.replaceChildren(!enCours.length && lances ? "" : enCours.length ? noeud("ul", {}, ...enCours.map(([p, c]) => noeud("li", {},
           noeud("button", { type: "button", class: "cap-rang", "data-cle": c.id, "aria-current": c.id === choisie ? "true" : null, click: () => ouvrirEvenement(p, c, "actif") },
             point(c.doute ? "attente" : "travaille"), noeud("span", { class: "cap-rang-nom" }, nomProjet(p)),
-            c.topic === "Chat du QG"
+            sujetChat(c)
               ? noeud("span", { class: "cap-rang-quoi" }, logoAgent(c.travaille || c.agent), " ", c.titre)
               : noeud("span", { class: "cap-rang-quoi" }, lanceur(c) ? lanceur(c) + " → " : null, logoAgent(c.travaille || c.agent, c.modele), " ", ouvrier(c), " · ", titreCourt(c, p)),
             c.doute ? noeud("span", { class: "cap-rang-doute" }, c.doute) : age(c.debut), chevron()),
@@ -391,7 +393,7 @@
         fiche.replaceChildren(tete(nomProjet(p)), noeud("div", { class: "cap-corps" },
           noeud("h3", { class: "cap-titre" }, c.titre),
           noeud("p", { class: "cap-evenement-etat" }, enCours ? c.doute || "Working" : FIN[c.etat], " · ", temps(enCours ? c.debut : c.date, heure)),
-          enCours ? noeud("p", {}, [lancee(c), ouvrier(c) + " travaille", servi(c), c.topic].filter(Boolean).join(" · ")) : null,
+          enCours ? noeud("p", {}, [lancee(c), ouvrier(c) + " travaille", servi(c), nomSujet(c)].filter(Boolean).join(" · ")) : null,
           noeud("p", {}, c.source), enCours && c.debut ? noeud("p", {}, depuis(c.debut), c.action ? " · " + c.action : null) : null,
           enCours && c.sous_agents?.length ? noeud("h4", {}, pluriel(c.sous_agents.length, "subagent working", "subagents working")) : null, enCours ? sousAgents(c) : null,
           p.etape ? noeud("p", {}, "Reported step: " + p.etape) : null,
@@ -502,7 +504,7 @@
         const out = [];
         if (carte.groupe === "fait") { z.hidden = !suite; if (suite) z.replaceChildren(b("Next decision", "fort", () => ouvrir(suite))); return; }
         z.hidden = false;
-        if (!RELAIS) { z.replaceChildren(noeud("p", {}, "Connect to QG to make a decision.")); return; }
+        if (!RELAIS) { z.replaceChildren(noeud("p", {}, "Connect to H3 Deck to make a decision.")); return; }
         if (conflits().length) {
           const trancher = (fn) => () => { const b = brouillons.get(carte.id); fn(b); dessinerFiche(); const e = fiche.querySelector(".cap-act:not(:disabled)"); if (e) e.focus(); };
           z.replaceChildren(noeud("p", {}, "The card changed while you were writing. Which version should be kept?"),

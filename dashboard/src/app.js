@@ -14,12 +14,12 @@ function QgApp() {
 
 function QgSupport({ onDismiss }) {
   return h("aside", {
-    className: "hqg-banner hqg-support", "aria-label": "Support QG",
+    className: "hqg-banner hqg-support", "aria-label": "Support H3 Deck",
   },
-    h("p", null, "Finding QG useful?"),
+    h("p", null, "Finding H3 Deck useful?"),
     h("div", { className: "hqg-support-actions" },
       h("a", {
-        href: "https://github.com/Topxl/hermes-qg", target: "_blank", rel: "noopener noreferrer",
+        href: "https://github.com/Topxl/h3-deck", target: "_blank", rel: "noopener noreferrer",
         className: "hqg-button",
       }, h(QgIcon, { name: "spark", size: 16 }), "Star on GitHub"),
       h("a", {
@@ -177,10 +177,10 @@ function QgWorkspace({ profile }) {
   ];
   return h("div", { className: "hermes-qg" },
     h("header", { className: "hqg-header" },
-      h("button", { type: "button", className: "hqg-brand", "aria-label": "QG", onClick: () => navigate("activity") },
+      h("button", { type: "button", className: "hqg-brand", "aria-label": "H3 Deck", onClick: () => navigate("activity") },
         h("span", { className: "hqg-brand-mark" }, h(QgIcon, { name: "apps", size: 17 })),
-        h("span", null, "QG")),
-      h("nav", { className: "hqg-nav", "aria-label": "QG" },
+        h("span", null, "H3 Deck")),
+      h("nav", { className: "hqg-nav", "aria-label": "H3 Deck" },
         ...links.map(([key, icon, label]) => h("button", {
           type: "button", className: "hqg-nav-link", key, onClick: () => navigate(key),
           "aria-current": page === key ? "page" : undefined,

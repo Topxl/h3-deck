@@ -79,7 +79,7 @@
       const body = JSON.stringify({ action, ...infos });
       const r = await fetch(RELAIS + chemin, { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" }, body, keepalive: garderEnVol && new Blob([body]).size < 64000, signal: c.signal });
       const d = await r.json().catch(() => null);
-      if (!r.ok || !d) throw Object.assign(new Error(d?.erreur || "QG is not responding."), { code: r.ok ? 502 : r.status });
+      if (!r.ok || !d) throw Object.assign(new Error(d?.erreur || "H3 Deck is not responding."), { code: r.ok ? 502 : r.status });
       return d;
     } finally { clearTimeout(m); signal?.removeEventListener("abort", arret); }
   }
@@ -1376,7 +1376,7 @@
     function repereVoie(f) {
       const voie = f.source === "t3" ? "t3" : f.voie;
       const moteur = f.moteur || moteurModele(f.modele);
-      const mode = voie === "t3" ? "T3" : voie === "direct" && moteur !== "external" ? "Live QG" : nomVoie(voie, moteur);
+      const mode = voie === "t3" ? "T3" : voie === "direct" && moteur !== "external" ? "Live H3 Deck" : nomVoie(voie, moteur);
       if (!mode) return null;
       const s = el("span", "ch-voie");
       const famille = {hermes: "Hermes", claude: "Claude", chatgpt: "Codex", external: "External"}[moteur];
@@ -1541,7 +1541,7 @@
         items.unshift({ k: "brouillon", s: t, faire: () => { const b = el("button", "ch-ligne"); b.type = "button"; b.dataset.act = "nouvelle"; b.append(el("span", "ch-nom", t), el("span", "ch-note", "Draft")); return b; } });
       }
       if (!items.length) items.push({ k: "vide", s: S.cherche, faire: () => el("p", "ch-note ch-vide", S.cherche ? "No results." : S.liste.projets ? "No conversations." : "Loading…") });
-      if (S.cherche && !ESPACE) items.push({ k: "partout", s: "", faire: () => bouton("partout", "", { ico: "chercher", texte: "Search all of QG", classe: "calme ch-autres" }) });
+      if (S.cherche && !ESPACE) items.push({ k: "partout", s: "", faire: () => bouton("partout", "", { ico: "chercher", texte: "Search all of H3 Deck", classe: "calme ch-autres" }) });
       poser(groupes, items);
       replacerListe();
       if (ouverte && !ouverte.isConnected) ouverte = null;

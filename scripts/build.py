@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bundle the same QG views for both stock Hermes dashboard hosts."""
+"""Bundle the same H3 Deck views for both stock Hermes dashboard hosts."""
 
 import argparse
 import base64
@@ -65,8 +65,8 @@ def output_files():
         ("webapp-profile.json", "../../../../", "launch.html?surface=webapp"),
     ):
         manifest = {
-            "name": "QG for Hermes",
-            "short_name": "QG",
+            "name": "H3 Deck",
+            "short_name": "H3 Deck",
             "lang": "en",
             "start_url": start_url,
             "scope": parent,

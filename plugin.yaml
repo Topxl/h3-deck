@@ -1,4 +1,4 @@
 name: hermes-qg
-version: "0.5.6"
-description: A responsive workspace for Hermes conversations, spending, and activity.
+version: "0.5.7"
+description: H3 Deck is a workspace for Hermes conversations, spending, and activity.
 requires_hermes: ">=1.1.2"

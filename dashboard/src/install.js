@@ -63,7 +63,7 @@ function QgInstall({ assetRoot, manifest }) {
   return h("div", { className: "hqg-install" },
     h("button", {
       type: "button", className: "hqg-install-button", onClick: install, "aria-expanded": help,
-    }, "Install QG"),
+    }, "Install H3 Deck"),
     help && h("p", null,
       apple ? "In Safari, tap Share, then Add to Home Screen."
         : "Open the browser menu and choose Install app or Add to Home Screen."));

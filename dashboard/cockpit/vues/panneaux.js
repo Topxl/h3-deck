@@ -46,7 +46,7 @@
     const actions = (r) => {
       if (!r.id || !/a_faire|ouverte/.test(r.statut || "")) return null;
       const note = o.h("p", { class: "rb-note", "aria-live": "polite" });
-      if (r.lance) note.textContent = "Agent started" + (r.lance !== true ? " : " + r.lance : "") + ". The report will appear in QG.";
+      if (r.lance) note.textContent = "Agent started" + (r.lance !== true ? " : " + r.lance : "") + ". The report will appear in H3 Deck.";
       const ecarter = o.h("button", { type: "button", class: "rb-reco-b ui-btn", text: "Dismiss", title: "Don't suggest this again" });
       ecarter.addEventListener("click", () => ecarterReco(r, d, o, decl, note, ecarter));
       const m = MODES[r.mode];

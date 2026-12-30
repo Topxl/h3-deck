@@ -1,4 +1,4 @@
-"""Serve the QG dashboard in the current Hermes profile."""
+"""Serve H3 Deck in the current Hermes profile."""
 
 import asyncio
 import json
@@ -746,7 +746,7 @@ class DoctorAdvice(BaseModel):
 
 def doctor_project_storage(data_dir: Path, *, initialize: bool) -> DoctorCheck:
     path = data_dir / "projects.sqlite3"
-    label = "QG data"
+    label = "H3 Deck data"
 
     def verify():
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=2)) as db:
@@ -759,7 +759,7 @@ def doctor_project_storage(data_dir: Path, *, initialize: bool) -> DoctorCheck:
     except (OSError, sqlite3.Error):
         if not initialize:
             return DoctorCheck(id="storage", state="pending", label=label,
-                               detail="QG will check its local tables and prepare them if needed.")
+                               detail="H3 Deck will check its local tables and prepare them if needed.")
         try:
             with closing(open_projects(data_dir)):
                 verify()
@@ -849,7 +849,7 @@ def doctor_model(profile) -> tuple[DoctorCheck, str | None]:
         if (getattr(spec, "auth_type", None) == "external_process" or fallback_process
                 or str(model_settings.get("openai_runtime") or "").strip().lower() == "codex_app_server"
                 or provider == "moa"):
-            detail = "QG Doctor cannot test this runtime directly."
+            detail = "H3 Deck Doctor cannot test this runtime directly."
         elif model and model.lower() != "auto" and requested not in {"", "auto"}:
             provider_settings = config.get("providers")
             provider_settings = provider_settings.get(provider) if isinstance(provider_settings, dict) else None
@@ -882,9 +882,13 @@ def doctor_saved_report(row) -> DoctorReport | None:
         return None
     expires, payload = row
     report = DoctorReport.model_validate_json(payload)
-    # Older releases saved display text in French. Keep the existing test result.
+    # Keep existing test results while updating their display text.
     english = {
-        "Données du QG": "QG data",
+        "Données du QG": "H3 Deck data",
+        "QG data": "H3 Deck data",
+        "QG will check its local tables and prepare them if needed.":
+            "H3 Deck will check its local tables and prepare them if needed.",
+        "QG Doctor cannot test this runtime directly.": "H3 Deck Doctor cannot test this runtime directly.",
         "Les tables des projets et du canevas ont été préparées.": "Project and canvas tables are ready.",
         "Modèle Hermès": "Hermes model",
         "Le modèle est configuré. Sa réponse reste à vérifier.": "The model is configured. Its response still needs to be checked.",
@@ -945,11 +949,11 @@ async def doctor_diagnose(profile, report: DoctorReport) -> DoctorReport:
     try:
         async with asyncio.timeout(DOCTOR_TIMEOUT):
             completion = await profile.llm.astructured(
-                "Choose the next step for the fixed QG checks. Optional checks marked warning can be "
+                "Choose the next step for the fixed H3 Deck checks. Optional checks marked warning can be "
                 "addressed by choosing voice (dictation) or speech (read aloud). Choose ready if both "
                 "are ok. Respond only with the schema.",
                 [json.dumps(checks, separators=(",", ":"))],
-                system="[appelant:hermes-qg-doctor] QG first-run diagnosis. Only return the requested enum.",
+                system="[appelant:hermes-qg-doctor] H3 Deck first-run diagnosis. Only return the requested enum.",
                 schema=DoctorAdvice.model_json_schema(), max_tokens=64, timeout=DOCTOR_TIMEOUT - 2,
                 purpose="hermes-qg-doctor",
             )

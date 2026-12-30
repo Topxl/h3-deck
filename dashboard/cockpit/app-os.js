@@ -199,7 +199,7 @@
       champ.value = "";
       if (champ.placeholder === dit) return;
       champ.placeholder = dit;
-      champ.setAttribute("aria-label", dit === "Search" ? "Search QG" : "Search conversations");
+      champ.setAttribute("aria-label", dit === "Search" ? "Search H3 Deck" : "Search conversations");
     };
     const ligne = (tag, attrs, ico, titre, sous) => h(tag, Object.assign({ class: "rb-cr-l" }, attrs), icone(ico),
       h("span", { class: "rb-txt" }, h("b", { text: titre }), sous ? h("small", { text: sous }) : null));
@@ -555,7 +555,7 @@
         .then(({ r, j }) => {
           if (r.ok && j.ok !== false) {
             etat.className = "rb-note rb-ok";
-            etat.textContent = "Started" + (j.id ? " : " + j.id : "") + ". The report will appear in QG."; if (l.apres) l.apres(j);
+            etat.textContent = "Started" + (j.id ? " : " + j.id : "") + ". The report will appear in H3 Deck."; if (l.apres) l.apres(j);
             return;
           }
           ok.disabled = false;
@@ -576,7 +576,7 @@
       return h("div", { class: "rb-reg" }, h("span", { class: "rb-reg-n", text: nom }), rang);
     };
     ouvrirPanneau(l.question || "Start " + titre + "?", [
-      kv([...(l.lignes || []), ["Agent", l.agent ? AGENTS[l.agent] || l.agent : null], ["Where", "Background agent, report in QG"]]),
+      kv([...(l.lignes || []), ["Agent", l.agent ? AGENTS[l.agent] || l.agent : null], ["Where", "Background agent, report in H3 Deck"]]),
       l.cataloguePartage ? selecteurModele(l, c) : reglage("Model", l.modeles || [], "modele"),
       l.cataloguePartage ? null : reglage("Effort", l.efforts || [], "effort"),
       h("div", { class: "rb-lancer-l rb-lancer-un" }, ok),

@@ -18,7 +18,7 @@
     let micPermission;
     try { micPermission = (await navigator.permissions?.query({ name: "microphone" }))?.state; }
     catch { /* Some browsers expose the permission only after recording. */ }
-    const micDetail = !hasMic ? "Open QG over HTTPS or on localhost in a compatible browser."
+    const micDetail = !hasMic ? "Open H3 Deck over HTTPS or on localhost in a compatible browser."
       : micPermission === "denied" ? "Allow microphone access in this site's settings."
       : micPermission === "granted" ? "The browser has microphone access."
       : "The browser will ask for permission when you first use dictation.";
@@ -53,7 +53,7 @@
       doctorStatus.setAttribute("role", "status");
       const checks = el("ul", "rb-note");
       const diagnosis = el("p", "rb-note");
-      doctor.append(el("h2", "ui-maitre", "QG Doctor"), doctorStatus, checks, diagnosis);
+      doctor.append(el("h2", "ui-maitre", "H3 Deck Doctor"), doctorStatus, checks, diagnosis);
       zone.append(panel, doctor);
       let timer;
       let doctorRevision = 0;
@@ -66,7 +66,7 @@
           const response = await fetch("/api/qg-doctor", refresh
             ? { signal, method: "POST", body: JSON.stringify({ action: "refresh" }) } : { signal });
           const report = await response.json();
-          if (!response.ok) throw new Error(report.erreur || "QG Doctor is unavailable.");
+          if (!response.ok) throw new Error(report.erreur || "H3 Deck Doctor is unavailable.");
           const device = await checksOnDevice();
           if (signal.aborted || revision !== doctorRevision) return;
           doctorStatus.textContent = doctorStates[report.state] || "Unknown status.";

@@ -90,10 +90,10 @@ window.COMMUN = (function () {
   async function microAbsent(e) {
     if (e?.name === "NotFoundError") return "No microphone found.";
     if (e?.name !== "NotAllowedError") return "The microphone is not responding. Another app may be using it.";
-    if (/; wv\)/.test(navigator.userAgent)) return "Microphone blocked. Touch and hold the QG icon, then open App info, Permissions, and Microphone.";
+    if (/; wv\)/.test(navigator.userAgent)) return "Microphone blocked. Touch and hold the H3 Deck icon, then open App info, Permissions, and Microphone.";
     const etat = await navigator.permissions?.query({ name: "microphone" }).then((p) => p.state, () => "");
     if (etat === "prompt" && /Android/.test(navigator.userAgent)) return "A floating overlay is blocking Chrome from requesting microphone access. Hide it and try again.";
-    return "QG cannot use the microphone. In Chrome, open Settings, Site settings, and Microphone, then allow QG.";
+    return "H3 Deck cannot use the microphone. In Chrome, open Settings, Site settings, and Microphone, then allow H3 Deck.";
   }
   // Un pas d'historique commun au navigateur et à la WebView Android.
   // Chaque fenêtre garde sa propre fermeture (dictée, sauvegarde, focus).

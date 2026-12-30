@@ -1,0 +1,109 @@
+/* Style « Verre » : plaques, commandes et fond. Ses couleurs et ses mesures sont dans jetons.css.
+   Tout est sous .verre, que Configuration > Style retire pour rendre le style classique. */
+html:has(body.rb.verre) { background: var(--fond); }
+body.rb.verre, body.rb.verre :is(.rb-vue, .rb-ecran) { background: none; }
+
+/* Plaques de verre : une seule matière, un seul arrondi */
+body.rb.verre :is(.us-carte, .ui-table, .tc-groupe, .tc-vide, .sa-heros, .sa-faire, .sa-cell, .sa-famille, .sa-page .sa-pas:not(.sa-cell *, .sa-famille *), .rb-pan:not(.rb-pan .rb-pan), .ch-saisie), body.rb.verre .atlas .avance {
+  background: var(--pan) !important; border: 0; border-radius: var(--r-panneau); -webkit-backdrop-filter: var(--ve-flou); backdrop-filter: var(--ve-flou); box-shadow: var(--ve-bord);
+}
+/* Sur la toile, chaque plaque floutée serait recalculée à chaque image du déplacement. */
+body.rb.verre .carte-monde * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body.rb.verre .atlas .avance[data-ton="decider"] { border: var(--e-fin) solid var(--orange); }
+body.rb.verre.rb.rb :is(.us-carte .ui-table, .ui-table .ui-table, .tc-groupe .ui-table, .sa-cell .sa-pas, .sa-famille :is(.sa-cell, .sa-pas, .sa-grille)) { background: none !important; border-color: transparent; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.rb.verre .sa-famille { overflow: hidden; }
+body.rb.verre .us-carte { padding: var(--f13); }
+
+/* Commandes : capsules ; plein clair = choisi ou à faire */
+body.rb.verre.rb :is(.rb-recherche input, .rb-vue select, .ui-segments) { border: 0; border-radius: var(--r-rond); background-color: var(--s-releve); box-shadow: var(--ve-bord-commande); }
+body.rb.verre.rb .rb-recherche input { background-color: var(--s-tete); }
+body.rb.verre.rb .rb-vue select { padding-left: var(--f13); }
+body.rb.verre.rb .rb-vue .ui-lecture > select { padding: 0 var(--f8); background: none; box-shadow: none; }
+body.rb.verre .rb-recherche input::placeholder { color: var(--pale); opacity: 1; }
+body.rb.verre .ui-segments { width: fit-content; max-inline-size: 100%; }
+body.rb.verre .ui-segments .ui-btn { background: none; border: 0; padding-inline: var(--f13); color: var(--texte); }
+body.rb.verre.rb .ui-segments .ui-btn:is([aria-current], [aria-pressed="true"], [aria-selected="true"], .actif, .on), body.rb.verre.rb :is(.ui-btn.fort, .sa-btn) { background: var(--ve-choix); color: var(--sur-orange); }
+body.rb.verre.rb .ui-segments .ui-btn:is([aria-current], [aria-pressed="true"], [aria-selected="true"], .actif, .on) * { color: var(--sur-orange); }
+body.rb.verre.rb .sa-btn { padding-inline: var(--f13); }
+body.rb.verre.rb input.ui-bascule:checked { background-color: var(--ve-bascule); }
+body.rb.verre.rb input.ui-bascule:checked::before { background: var(--texte); }
+body.rb.verre.rb .rb-vue select::picker-icon { background: currentColor; -webkit-mask: var(--ve-fleche) center / var(--icone-taille) no-repeat; }
+
+/* Jauges : même hauteur et même dégradé partout ; l'état reste dit par la pastille */
+body.rb.verre :is(.rb-jauge, .sa-jauge) { height: var(--h-jauge); background: var(--s-releve); border-radius: var(--r-rond); }
+body.rb.verre.rb :is(.rb-jauge, .sa-jauge) > i { border-radius: var(--r-rond); background: var(--ve-jauge); }
+
+/* Activité : emblèmes tous au même gabarit */
+body.rb.verre .trajet .projet-icone .embleme { overflow: hidden; }
+body.rb.verre .trajet .atlas .mp-mini { background: var(--ve-embleme); }
+
+/* Chat : liste et fil sur deux plaques */
+body.rb.verre :is(.ch-fil, .ch-liste) { background: none; }
+
+body.rb.verre.rb .ch .ch-descendre { border: 0; background: var(--s-releve); -webkit-backdrop-filter: var(--ve-flou); backdrop-filter: var(--ve-flou); box-shadow: var(--ve-bord); }
+
+/* Menu flottant */
+body.rb.verre .rb-onglets .rb-nav, body.rb.verre .rb-onglets .rb-nav[aria-current] svg { color: var(--texte); }
+body.rb.verre.rb .rb-onglets button.rb-nav[aria-current] { background: var(--c-choisi) !important; box-shadow: var(--ve-bord-commande); }
+@media (min-width: 1100px) {
+  body.rb.verre .rb-tete.rb-tete { inset: var(--f13) auto var(--f13) var(--f13) !important; height: auto !important; min-height: 0; width: calc(var(--bu-l) - var(--f13)); border-radius: var(--r-panneau); background: var(--pan) !important; -webkit-backdrop-filter: var(--ve-flou) !important; backdrop-filter: var(--ve-flou) !important; box-shadow: var(--ve-bord) !important; }
+  body.rb.verre :is(.ch-fil, .ch-liste) { margin-block: var(--f13); border: 0; border-radius: var(--r-panneau); background: var(--pan); -webkit-backdrop-filter: var(--ve-flou); backdrop-filter: var(--ve-flou); box-shadow: var(--ve-bord); }
+  body.rb.verre .ch-liste { margin-inline: var(--f13); }
+  /* Verre dans du verre : Chrome n'y floute pas, la saisie est donc pleine */
+  body.rb.verre.rb.rb .ch-bas .ch-saisie { background: var(--fond2) !important; }
+  body.rb.verre .ch-liste .ui-table { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--s-creux) !important; border-radius: var(--r-controle); }
+  body.rb.verre .sa-orbite .sa-pas { padding-inline: var(--f13); }
+  body.rb.verre .sa-page.sa-orbite { grid-template-columns: minmax(0, 1fr) minmax(250px, 1.618fr) minmax(0, 1fr); }
+}
+@media (max-width: 1099px) {
+  body.rb.verre.rb .mp-tete > nav.ui-segments { background-color: var(--s-tete); }
+  body.rb.verre.rb :is(.rb-tete, .mp-tete .arbre-barre) > .ui-btn { box-shadow: var(--ve-bord-commande); }
+  body.rb.verre { --nav-marge: var(--f13); --nav-cale: var(--f5); --nav-trait: 0px; }
+  body.rb.verre .rb-onglets.rb-onglets { left: var(--f13) !important; right: var(--f13) !important; width: auto !important; border-radius: var(--r-rond) !important; background: var(--ve-pied) !important; -webkit-backdrop-filter: var(--ve-flou) !important; backdrop-filter: var(--ve-flou) !important; box-shadow: var(--ve-bord) !important; }
+  body.rb.verre .rb-onglets button.rb-nav { border-radius: var(--r-rond) !important; }
+}
+
+/* Alignements : 13 px entre toutes les plaques et tout autour, sur chaque page */
+@media (min-width: 1100px) {
+  body.rb.verre:not([data-vue="carte"], .chat-plein) .rb-vue > .rb-ecran { padding: 0; margin: 0; max-width: none; }
+}
+@media (max-width: 1099px) {
+  body.rb.verre .ui-segments .ui-btn { padding-inline: var(--f8); }
+  /* Le décor rejoint le fond uni des barres Android sans masquer les commandes. */
+  body.rb.verre.rb::before { background: var(--ve-fondu-mobile), var(--ve-fond) center / cover; }
+}
+body.rb.verre::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--ve-fond) center / cover; }
+@media (min-width: 1100px) { body.rb.verre .sa-orbite:not(:has(> .sa-faire:not([hidden]))) { margin-top: calc(-1 * var(--f13)); } }
+body.rb.verre .cap-situation, body.rb.verre .ui-choix-note, body.rb.verre .trajet .atlas .atlas-note { color: var(--texte); }
+@media (min-width: 1100px) { body.rb.verre .ch-fil { margin-right: var(--f13); } }
+
+/* Ce qui s'ouvre par-dessus la page est plein : à travers le verre, deux textes se mélangeraient */
+body.rb.verre :is(.rb-recherche-res, .ui-options, .rb-perso-panneau, [role="menu"], [role="listbox"], dialog, .rb-fiche, .qgm-host, .ch-annuler, .trajet .fiche) { --pan: var(--fond2); --carte: var(--fond2); }
+body.rb.verre :is(.rb-recherche-res, .ui-options, .rb-perso-panneau, [role="menu"], [role="listbox"], dialog) { background-color: var(--fond2) !important; }
+body.rb.verre.rb select::picker(select) { background: var(--fond2); }
+
+/* Vue « À choisir » : ses volets sont des plaques, le canevas s'efface derrière */
+body.rb.verre .cap-espace:has(.cap-direct:not([hidden])) .trajet { visibility: hidden; }
+body.rb.verre .cap-espace > .cap-decision:has(.cap-direct:not([hidden])) { background: none; }
+body.rb.verre .cap-direct .cap-volet { border: 0; border-radius: var(--r-panneau); background: var(--pan); -webkit-backdrop-filter: var(--ve-flou); backdrop-filter: var(--ve-flou); box-shadow: var(--ve-bord); }
+body.rb.verre.rb .ui-segments.cap-ouvert > .ui-btn:not(.cap-suivi), body.rb.verre.rb .ui-segments.cap-ouvert > .ui-btn:not(.cap-suivi) :is(span, svg) { background: none; color: var(--texte); }
+body.rb.verre.rb .ui-segments .cap-suivi[aria-expanded="true"] { background: var(--ve-choix); }
+body.rb.verre.rb .ui-segments .cap-suivi[aria-expanded="true"], body.rb.verre.rb .ui-segments .cap-suivi[aria-expanded="true"] :is(span, svg) { color: var(--sur-orange); }
+body.rb.verre .ch-modele:has(input:checked) { background: var(--s-releve); }
+
+/* Le bouton secondaire s'efface devant celui à faire ; la pastille du compte reste lisible sur le bouton choisi */
+body.rb.verre.rb :is(.sa-faire,.sa-act) .sa-btn:not(.fort, .sa-soigne) { background: var(--s-releve); color: var(--texte); }
+body.rb.verre.rb .ui-segments .cap-suivi[aria-expanded="true"] b { background: var(--sur-orange); color: var(--texte); }
+/* Focus du choix clair : un trait sombre à l'intérieur */
+body.rb.verre.rb .rb-vue .ui-segments .ui-btn:is([aria-current], [aria-pressed="true"], [aria-selected="true"], .actif, .on, .cap-suivi[aria-expanded="true"]):focus-visible { outline-color: var(--ve-bascule) !important; outline-offset: calc(-1 * var(--f5)); }
+/* Une ligne dépliée remplit sa rangée, sans capsule dans le rectangle */
+body.rb.verre.rb .tc-tache-bouton { border-radius: 0; }
+/* Les noms restent fixes pendant que le temps défile dessous : plaque pleine, sans couture */
+body.rb.verre .us-carte:has(.bl-grille) { --pan: var(--fond2); }
+@media (max-width: 1099px) {
+  /* Conversation ouverte : fond calme sous le texte, saisie alignée sur le menu flottant */
+  body.rb.verre .ch-fil { background: var(--ve-fond-fil); }
+  body.rb.verre .ch-bas { padding: 0 var(--f13) var(--f8); }
+}
+body.rb.verre .trajet .mp-jour .ui-btn.mp-direct { background: var(--ve-pied); box-shadow: var(--ve-bord); border: 0; }
+body.rb.verre .trajet .projet-icone .embleme { box-shadow: var(--ve-bord-commande); }

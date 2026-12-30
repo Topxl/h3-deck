@@ -1,0 +1,129 @@
+/* Vue web (à partir de 1100 px) : barre latérale, titres et mise en page de chaque écran.
+   Chargé en dernier. Seuls valent aussi au téléphone : ce qui est masqué, le titre de page et le focus clavier. */
+body.rb :is(button, a, summary, [role="button"], [tabindex="0"]):focus-visible { outline: var(--e-fort) solid var(--orange) !important; outline-offset: var(--f2); }
+
+@media (min-width: 1100px) {
+  .rb { --bu-l: 224px; }
+  body.rb { padding-left: var(--bu-l); }
+  .rb :focus-visible { outline: var(--e-fort) solid var(--orange); outline-offset: var(--f2); }
+  .rb ::selection { background: color-mix(in srgb, var(--orange) 32%, transparent); }
+
+  /* Barre latérale */
+  body.rb .rb-tete {
+    position: fixed !important; inset: 0 auto 0 0 !important; width: var(--bu-l); height: auto; z-index: 20; pointer-events: auto;
+    display: flex; flex-flow: column nowrap; align-items: stretch; justify-content: flex-start; gap: var(--f13);
+    padding: var(--f13) var(--f8); background: var(--carte) !important; border-right: var(--e-fin) solid var(--trait) !important; }
+  .rb-tete .rb-retour { order: 0; align-self: flex-start; }
+  .rb-tete .rb-menu { display: none; }
+  body.rb .rb-tete .rb-recherche { order: 1; position: relative; flex: none; width: 100%; max-width: none; margin: 0; }
+  .rb-tete .rb-recherche-res { left: 0 !important; top: calc(100% + var(--f5)) !important; width: 420px !important; max-height: 70vh; border-radius: var(--r-controle); }
+  .rb-tete .rb-onglets { order: 2; position: static; display: flex; flex-flow: column nowrap; align-items: stretch; gap: var(--f3); width: 100%; margin: 0; padding: 0; background: none; border: 0; }
+  .rb-tete .rb-onglets :is(button.rb-nav, a.rb-compte), .rb-tete .rb-perso-ico {
+    order: 0; display: flex; align-items: center; justify-content: flex-start; gap: var(--f8); width: 100%;
+    min-width: 0; height: var(--h-controle); margin: 0; padding: 0 var(--f8); text-align: left; }
+  .rb-tete .rb-onglets :is(button, a) svg, .rb-tete .rb-perso-ico svg { display: block; }
+  .rb-tete .rb-onglets button[aria-current="page"] svg { color: var(--orange); }
+  /* les trois pages, puis le reste */
+  .rb-tete .rb-onglets button.rb-nav[data-vue="taches"], .rb-tete .rb-onglets button + .rb-compte { margin-block-start: var(--f13); }
+  .rb-tete .rb-onglets .rb-lib { display: inline; font: inherit; letter-spacing: 0; text-transform: none; }
+  body.rb:is([data-vue="conso"], [data-vue="sante"]) .rb-tete .rb-perso-ico { order: 3; display: flex; width: 100%; }
+  body.rb .rb-tete .rb-perso-ico::after { content: "Customize"; position: static; inset: auto; }
+  .rb-tete .rb-synchro { order: 3; }
+
+  /* Page : même gouttière et même titre partout */
+  body.rb .rb-vue { max-width: 1920px; padding: var(--espace-panneaux); margin: 0 auto; }
+  body.rb[data-vue="carte"] .rb-vue { padding: var(--f21) var(--f34); }
+  body.rb.chat-plein .rb-vue { max-width: none; padding: 0 !important; }
+
+  /* Surfaces : une seule sorte de panneau sur toutes les pages */
+  .rb-vue .rb-pan, .rb-vue .qg-centre { background: var(--pan); border: var(--e-fin) solid var(--trait); border-radius: var(--r-panneau); box-shadow: none; }
+
+  .rb-vue .ecran-conso, .rb-vue.ecran-conso { margin: 0 auto; }
+  .ecran-conso .us-page:has(> .us-rail + .us-rail) { grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); }
+  .ecran-conso .us-quota-tete { grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content); align-items: center; }
+  .ecran-conso .co-choix { row-gap: var(--f5); }
+  .ecran-conso .us-quota-apercu:has(> :is(.us-cycle, .cg-graph)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); align-items: start; }
+  .ecran-conso .us-quota-mesures { display: grid; }
+
+  body[data-vue="conso"] .cg-onglets ~ * svg[role="img"] { overflow: visible; }
+
+  /* Textes : plus de capitales espacées, une seule police, pâles assez clairs pour être lus */
+  .rb-vue :is(.rb-pan-tete, .rb-pan-tete b, .rb-pan-tete span, .rb-mini, .rb-mini-t, .rb-pied, .rb-statut, .rb-conso-lib, .rb-carte small, .rb-detail > summary, .rb-pan button) { font-family: var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; }
+  .rb-vue .rb-pan-tete { font-size: var(--t-aide); margin-bottom: var(--f13); }
+  .rb-vue :is(.rb-pied, .rb-mini, .rb-mini-t, .rb-statut) { font-size: var(--t-aide); }
+
+  body.rb .rb-tete .rb-recherche > svg { z-index: 1; pointer-events: none; }
+}
+
+/* Fond sous toute la fenêtre : pas de bande grise sous une page courte */
+@media (min-width: 1100px) { html:has(> .rb) { background: var(--fond); } }
+
+/* Grand écran : la page remplit la fenêtre et ne défile pas, chaque panneau défile chez lui.
+   Fenêtre très basse : retour au défilement normal. */
+@media (min-width: 1100px) and (min-height: 620px) {
+  body.rb:not(.chat-plein) { height: 100dvh; min-height: 0; overflow: hidden; }
+  body.rb:not(.chat-plein) .rb-vue, body.rb[data-vue="taches"]:not(.chat-plein) .rb-vue { height: 100dvh; display: flex; flex-direction: column; }
+  body.rb[data-vue="taches"]:not(.chat-plein) .rb-vue { padding: var(--espace-panneaux); }
+  body.rb:not(.chat-plein) .rb-vue > .rb-ecran { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; overflow-y: auto; }
+
+  body.rb:not(.chat-plein) .rb-vue > .ecran-conso {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .ecran-conso .us-page { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .ecran-conso .us-rail { overflow: auto; min-height: 0; }
+  .ecran-conso .us-rail > :last-child { margin-bottom: var(--f3); }
+
+  /* Santé : une ligne par mesure ; la valeur à droite, le geste au bout */
+  body[data-vue="sante"] .sa-page { height: 100%; }
+
+  /* Projets : la hauteur est celle de la fenêtre */
+  body[data-vue="carte"] .rb-vue > .ecran-carte.rb-ecran { overflow: hidden; grid-template-rows: minmax(0, 1fr); }
+  body[data-vue="carte"] .rb-ecran > .cap-decision { height: 100%; min-height: 0; }
+
+}
+@media (min-width: 1100px) and (max-width: 1399px) { body[data-vue="conso"] .cg-graph svg text { font-size: calc(var(--t-aide) * .69); } }
+@media (min-width: 1400px) and (max-width: 1699px) { body[data-vue="conso"] .cg-graph svg text { font-size: calc(var(--t-aide) * .54); } }
+@media (min-width: 1700px) { body[data-vue="conso"] .cg-graph svg text { font-size: calc(var(--t-aide) * .385); } }
+/* jours passés : même graphique étiré, même taille lue (13 px environ) */
+@media (min-width: 1100px) and (max-width: 1699px) { body[data-vue="conso"] .ecran-conso svg.rb-courbe text { font-size: calc(var(--t-aide) * .5); font-family: var(--sans); } }
+@media (min-width: 1100px) and (max-width: 1249px) { body[data-vue="conso"] .ecran-conso svg.rb-courbe text { font-size: calc(var(--t-aide) * .69); font-family: var(--sans); } }
+@media (min-width: 1250px) and (max-width: 1399px) { body[data-vue="conso"] .ecran-conso svg.rb-courbe text { font-size: calc(var(--t-aide) * .58); font-family: var(--sans); } }
+@media (min-width: 1700px) { body[data-vue="conso"] .ecran-conso svg.rb-courbe text { font-size: calc(var(--t-aide) * .385); font-family: var(--sans); } }
+/* Petite fenêtre : mêmes blocs, lignes plus basses, toujours sans défilement de la page. */
+@media (min-width: 1100px) {
+  body[data-vue="sante"] .rb-vue > .rb-ecran, body[data-vue="sante"] .sa-page { width: 100%; max-width: none; }
+  .sa-page.sa-orbite { padding: 0; grid-template: auto auto / minmax(0, 1fr) minmax(250px, 1.13fr) minmax(0, 1fr); gap: var(--espace-panneaux); align-content: start; align-items: stretch; }
+  .sa-orbite > .sa-faire:not([hidden]) { grid-area: 1 / 1 / 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--f5) var(--f13); }
+  .sa-orbite .sa-f-tete { justify-content: flex-start; }
+  .sa-orbite .sa-f-dit { grid-column: 1; }
+  .sa-orbite > .sa-faire > .sa-act { grid-area: 1 / 2 / span 2; align-self: center; }
+  .sa-orbite > .sa-faire > .sa-soin-etat { grid-column: 1 / -1; }
+  .sa-orbite > .sa-heros { grid-area: 2 / 2; min-height: 0; padding: var(--f13); justify-content: center; overflow-y: auto; }
+  .sa-orbite > .sa-voyants { display: contents; }
+  .sa-orbite > [data-sa-masque] { display: none; }
+  .sa-orbite .sa-scene { width: min(100%, 44dvh); height: auto; aspect-ratio: 1; }
+  /* toutes les mesures ont la même hauteur, avec ou sans bouton ou jauge ; seul un soin en cours agrandit la sienne */
+  .sa-orbite-gauche, .sa-orbite-droite { grid-area: 2 / 1; display: grid; grid-auto-rows: minmax(calc(var(--f55) + var(--f21)), 1fr); gap: var(--espace-panneaux); min-height: 0; overflow-y: auto; }
+  .sa-orbite-droite { grid-area: 2 / 3; }
+  :is(.sa-orbite-gauche, .sa-orbite-droite) > * { background: var(--pan); border: var(--e-fin) solid var(--trait); border-radius: var(--r-panneau); }
+  .qg-liste > .qg-scene { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--f21); padding: var(--f21); border: var(--e-fin) solid var(--trait); border-radius: var(--r-panneau); background: var(--pan); }
+  .qg-flotte h3 { margin: 0 0 var(--f8); font-size: var(--t-corps); color: var(--pale); }
+  .qg-secondaire > summary { cursor: pointer; color: var(--pale); padding: var(--f8) 0; }
+  .qg-secondaire[open] > .qg-grille { margin-block-start: var(--f8); }
+  .qg-flotte .qg-grille, .qg-secondaire .qg-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--f8); }
+  .qg-flotte.active .qg-grille { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .qg-flotte.active h3 { color: var(--texte); }
+  .qg-flotte.active .qg-ag { min-height: var(--f89); }
+  .qg-flotte.active .qg-rond { width: var(--f55); height: var(--f55); }
+  .qg-lien-projet { display: block; width: fit-content; max-width: 100%; padding-inline-start: var(--f8); border-inline-start: var(--e-fort) solid var(--vert); color: var(--pale); overflow-wrap: anywhere; }
+  .qg-fins { list-style: none; margin: var(--f21) 0 0; padding: 0; border-inline-start: var(--e-fin) solid var(--trait); }
+  .qg-fins li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--f13); align-items: center; padding: var(--f13); border-block-end: var(--e-fin) solid var(--trait); }
+  .qg-fins li:last-child { border-block-end: 0; }
+  .qg-fins li::before { content: ""; position: absolute; inset-inline-start: calc(var(--f3) * -1); inset-block-start: var(--f21); inline-size: var(--f5); block-size: var(--f5); border-radius: 50%; background: var(--pale); }
+  .qg-fin-tache, .qg-fin-heure { display: grid; gap: var(--f3); }
+  .qg-fin-tache { overflow-wrap: anywhere; }
+  .qg-fin-detail summary { cursor: pointer; font-weight: var(--g-fort); }
+  .qg-fin-detail p { margin: var(--f5) 0 0; color: var(--pale); }
+  .qg-fin-heure { text-align: end; font-variant-numeric: tabular-nums; }
+  .qg-fins small { color: var(--pale); }
+}

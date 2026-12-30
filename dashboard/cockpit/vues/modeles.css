@@ -1,0 +1,123 @@
+/* Panneau Modèles de la vue Usage. Préfixe mo- (construire-stack.py refuse les collisions).
+   Violet = coût réel facturé (OpenRouter), turquoise = coût estimé (Refuseless), orange = hausse forte, le reste reste neutre. */
+.mo-pan { grid-column: 1 / -1; }
+.mo-copier { min-height: var(--h-controle); position: relative; }
+.mo-copier::after { content: ""; position: absolute; inset: calc(-1 * var(--f5)) calc(-1 * var(--f8)); }
+
+.mo-g { display: flex; flex-direction: column; margin-top: var(--f13); }
+.mo-grp { display: flex; align-items: baseline; gap: var(--f13); flex-wrap: wrap; padding: var(--f8) 0; border-bottom: var(--e-fin) solid var(--trait2); }
+.mo-grp b { font: var(--g-fort) var(--t-aide)/var(--i-corps) var(--mono); color: var(--pale); }
+.mo-gtot { font: var(--g-fort) var(--t-titre)/var(--i-serre) var(--mono); color: var(--texte); }
+.mo-grp small { margin-left: auto; font: var(--g-moyen) var(--t-aide)/var(--i-titre) var(--mono); color: var(--pale); }
+.mo-or .mo-gtot, .mo-or .mo-usd { color: var(--openrouter); }
+
+.mo-m { border-bottom: var(--e-fin) solid var(--trait); }
+.mo-m > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 230px 150px;
+  align-items: center; gap: var(--f13); min-height: var(--h-doigt); padding: var(--f8) 0; }
+.mo-m > summary::-webkit-details-marker { display: none; }
+.mo-m > summary:hover, .mo-m > summary:focus-visible { background: var(--openrouter-f); outline: none; }
+.mo-nom { display: flex; flex-direction: column; gap: var(--f5); min-width: 0; }
+.mo-nom b { font-weight: var(--g-fort); font-size: var(--t-corps); color: var(--texte); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mo-nom b::before { content: "+ "; color: var(--tres-pale); font-family: var(--mono); }
+.mo-m[open] > summary .mo-nom b::before { content: "- "; }
+.mo-bar { display: block; height: 4px; border-radius: var(--f3); background: var(--trait); overflow: hidden; }
+.mo-bar u { display: block; height: 100%; background: var(--bleu); text-decoration: none; border-radius: var(--f3); }
+.mo-or .mo-bar u { background: var(--openrouter); }
+.mo-stats { font: var(--g-moyen) var(--t-aide)/var(--i-titre) var(--mono); color: var(--pale); }
+.mo-chiffres { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--f8); }
+.mo-usd { font: var(--g-fort) var(--t-corps)/var(--i-serre) var(--mono); color: var(--texte); }
+.mo-tend { font: var(--g-moyen) var(--t-aide)/var(--i-serre) var(--mono); color: var(--pale); border: var(--e-fin) solid var(--trait2); border-radius: var(--f3); padding: var(--f2) var(--f5); }
+.mo-tend.mo-hausse { color: var(--jaune); }
+
+.mo-det { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: var(--f13) var(--f21); padding: var(--f5) 0 var(--f21) var(--f21); }
+.mo-jours { display: flex; align-items: flex-end; gap: var(--f5); height: 76px; }
+.mo-j { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--f3); }
+.mo-j i { display: block; width: 100%; background: var(--bleu); border-radius: var(--f3) var(--f3) 0 0; }
+.mo-or .mo-j i { background: var(--openrouter); }
+.mo-j small { font: var(--g-moyen) var(--t-aide)/var(--i-net) var(--mono); color: var(--tres-pale); }
+.mo-flux { grid-column: 1; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--f8) var(--f13); align-content: start; }
+.mo-flux div { min-width: 0; }
+.mo-flux dt { font: var(--g-moyen) var(--t-aide)/var(--i-titre) var(--mono); color: var(--tres-pale); }
+.mo-flux dd { margin: 0; font: var(--g-fort) var(--t-corps)/var(--i-titre) var(--mono); color: var(--texte); }
+.mo-qui { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--f13) var(--f21); align-content: start; }
+.mo-q { min-width: 0; }
+.mo-q-large { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--f21); }
+.mo-q h4 { margin: 0 0 var(--f3); font: var(--g-moyen) var(--t-aide)/var(--i-titre) var(--mono); color: var(--tres-pale); }
+.mo-ql { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--f8); align-items: baseline; min-height: 26px; padding: var(--f3) 0; border-top: var(--e-fin) solid var(--trait); font-size: var(--t-aide); }
+.mo-q-large .mo-ql { grid-template-columns: minmax(0, 1fr) auto; }
+.mo-qn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texte); }
+.mo-qa { font: var(--g-moyen) var(--t-aide)/var(--i-serre) var(--mono); color: var(--pale); }
+.mo-ql b { font: var(--g-fort) var(--t-aide)/var(--i-serre) var(--mono); color: var(--pale); min-width: 4.4em; text-align: right; }
+.mo-or .mo-ql b { color: var(--openrouter); }
+.mo-liste { grid-column: 1 / -1; margin: 0; font-size: var(--t-aide); color: var(--pale); }
+.mo-hors { display: flex; flex-wrap: wrap; gap: var(--f3) var(--f13); padding: var(--f13) 0 var(--f8); font: var(--g-moyen) var(--t-aide)/var(--i-titre) var(--mono); color: var(--pale); }
+.mo-hors span:first-child { color: var(--texte); }
+.mo-loc { margin-top: var(--f13); border-top: var(--e-fin) solid var(--trait2); }
+
+@media (max-width: 760px) {
+  .mo-grp { gap: var(--f5) var(--f13); }
+  .mo-grp small { margin-left: 0; flex-basis: 100%; }
+  .mo-m > summary { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nom chiffres" "stats chiffres"; gap: var(--f3) var(--f8); min-height: 52px; }
+  .mo-nom { grid-area: nom; }
+  .mo-stats { grid-area: stats; }
+  .mo-chiffres { grid-area: chiffres; flex-direction: column; align-items: flex-end; gap: var(--f5); }
+  .mo-det { grid-template-columns: 1fr; padding-left: 0; }
+  .mo-flux, .mo-qui { grid-column: 1; grid-row: auto; }
+  .mo-qui { grid-template-columns: 1fr; }
+  .mo-q-large { grid-template-columns: 1fr; }
+}
+
+/* DÉPENSES : trois couches (data-couche 1, 2, 3). Un seul bouton, l'en-tête ; la ligne de la couche 1 se touche aussi. */
+.mo-pan[data-couche="1"] { cursor: pointer; }
+.mo-droite { display: inline-flex; align-items: center; gap: var(--f8); }
+.mo-droite small { color: var(--tres-pale); font: var(--g-moyen) var(--t-aide)/var(--i-serre) var(--mono); text-transform: none; }
+.mo-bascule { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--f8); min-width: 64px; min-height: var(--h-controle); margin: calc(-1 * var(--f8)) calc(-1 * var(--f5)) calc(-1 * var(--f8)) 0; padding: 0 var(--f5) 0 var(--f8);
+  border: 0; background: none; color: var(--pale); font: var(--g-fort) var(--t-aide)/var(--i-net) var(--mono); cursor: pointer; }
+.mo-bascule:hover, .mo-bascule:focus-visible { color: var(--texte); outline: none; }
+.mo-bascule:focus-visible { outline: var(--e-fort) solid var(--orange); outline-offset: var(--f2); }
+.mo-chev { width: 8px; height: 8px; margin-bottom: var(--f3); border-right: var(--e-fleche) solid currentColor; border-bottom: var(--e-fleche) solid currentColor; transform: rotate(45deg); }
+.mo-pan[data-couche="3"] .mo-chev { margin-bottom: 0; margin-top: var(--f3); transform: rotate(-135deg); }
+
+/* couche 1 : une ligne par poste. Téléphone : nom et montant, la nature du montant dessous ; bureau : la barre s'ajoute. */
+.mo-mensuel[hidden], .mo-c2[hidden], .mo-c3[hidden] { display: none; }
+.mo-poste { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-content: center; align-items: center; gap: 0 var(--f8); min-height: var(--h-ligne); border-block-end: var(--e-fin) solid var(--trait); }
+.mo-poste:last-child { border-block-end: 0; }
+.mo-poste-nom { overflow-wrap: anywhere; }
+.mo-poste b { font: var(--g-fort) var(--t-corps)/var(--i-corps) var(--sans); text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mo-poste small { grid-column: 1 / -1; color: var(--pale); font-size: var(--t-aide); }
+.mo-poste small:empty, .mo-poste-trait { display: none; }
+@media (min-width: 1100px) {
+  .mo-mensuel:not([hidden]) { display: grid; grid-template-columns: minmax(0, max-content) minmax(var(--f21), 1fr) max-content max-content; column-gap: var(--f13); }
+  .mo-poste { grid-column: 1 / -1; grid-template-columns: subgrid; min-height: var(--h-controle); }
+  .mo-poste small, .mo-poste small:empty { display: block; grid-column: auto; text-align: end; }
+  .mo-poste-trait { display: block; background: var(--s-creux); border-radius: var(--f8); block-size: var(--f8); overflow: hidden; }
+  .mo-poste-trait > i { display: block; block-size: 100%; border-radius: inherit; background: var(--openrouter); }
+  .mo-poste-trait[data-absent] { visibility: hidden; }
+}
+@media (min-width: 1100px) and (max-width: 1399px) {
+  .mo-mensuel:not([hidden]) { grid-template-columns: minmax(0, 1fr) max-content max-content; }
+  .mo-poste-trait { display: none; }
+}
+
+/* couche 2 et 3 : une section par poste, des infos en liste, trois modèles */
+.mo-c2, .mo-c3 { display: flex; flex-direction: column; }
+.mo-g:first-child { margin-top: var(--f5); }
+.mo-infos { list-style: none; margin: 0; padding: var(--f5) 0 var(--f2); font: var(--g-moyen) var(--t-aide)/var(--i-lecture) var(--mono); color: var(--pale); }
+.mo-top { display: flex; flex-direction: column; padding-bottom: var(--f5); }
+.mo-t { display: grid; grid-template-columns: minmax(0, 1fr) auto 5.2em; gap: var(--f8); align-items: baseline; min-height: 26px; padding: var(--f3) 0; border-top: var(--e-fin) solid var(--trait); font-size: var(--t-aide); }
+.mo-t b { font: var(--g-fort) var(--t-aide)/var(--i-serre) var(--mono); text-align: right; color: var(--pale); }
+.mo-or .mo-t b { color: var(--openrouter); }
+.mo-or-jours { padding: var(--f5) 0 var(--f5); }
+.mo-or-jours h3 { margin: var(--f5) 0 var(--f5); font: var(--g-moyen) var(--t-aide)/var(--i-titre) var(--mono); color: var(--tres-pale); }
+
+/* Refuseless : turquoise (--refuseless), coût estimé et non facturé ; « non mesuré » reste neutre, jamais 0 $ */
+.mo-rf .mo-gtot, .mo-rf .mo-usd, .mo-rf .mo-ql b { color: var(--refuseless); }
+.mo-rf .mo-usd.mo-nm, .mo-rf .mo-nm { color: var(--pale); font-weight: var(--g-moyen); font-size: var(--t-aide); }
+.mo-rf .mo-bar u, .mo-rf .mo-j i { background: var(--refuseless); }
+.mo-rf > summary:hover, .mo-rf > summary:focus-visible { background: var(--refuseless-f); }
+
+/* COMPACT (2026-10-31) : marges serrées de la page Usage */
+.ecran-conso .mo-g { margin-top: var(--f8); }
+.ecran-conso .mo-g:first-child { margin-top: var(--f2); }
+.ecran-conso .mo-grp { padding: var(--f5) 0; }
+/* boutons Copier / Choisir : en pied de détail, discrets, alignés à gauche (2026-10-31) */

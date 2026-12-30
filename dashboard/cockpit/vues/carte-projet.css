@@ -1,0 +1,923 @@
+/* Piste de décision. Les dimensions du graphe proviennent des jetons communs. */
+.rb .cap-espace > .trajet {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--texte);
+  font: var(--t-corps)/var(--i-corps) var(--sans);
+  overflow: hidden;
+  overscroll-behavior: none;
+  display: flex;
+  flex-direction: column;
+}
+.trajet :is(button, input, select, a):focus-visible {
+  outline: var(--f2) solid var(--orange);
+  outline-offset: calc(-1 * var(--f2));
+}
+.trajet .fiche {
+  position: absolute;
+  inset: 0 0 0 auto;
+  overflow: auto;
+  width: min(100%, var(--trajet-volet));
+  padding: 0 var(--f21) var(--f34);
+  box-sizing: border-box;
+  background: var(--carte);
+  border-left: var(--e-fin) solid var(--trait2);
+  overscroll-behavior: contain;
+}
+.trajet .fiche > div:first-child {
+  display: flex;
+  gap: var(--f5);
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background: var(--carte);
+  padding-block: var(--f8);
+  z-index: 1;
+}
+.trajet .fiche label {
+  display: grid;
+  gap: var(--f5);
+  margin-block: var(--f13);
+  font-size: var(--t-corps);
+}
+.trajet .fiche input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.trajet [data-point].impact {
+  outline: var(--f2) solid var(--orange);
+}
+.trajet .fiche h2 {
+  overflow-wrap: anywhere;
+  font-size: var(--t-titre);
+  line-height: var(--i-serre);
+  margin: var(--f13) 0;
+  text-wrap: balance;
+}
+.trajet .fiche h3 {
+  font-size: var(--t-corps);
+  margin: var(--f21) 0 var(--f5);
+}
+.trajet .fiche p {
+  font-size: var(--t-corps);
+  line-height: var(--i-corps);
+  margin: 0 0 var(--f13);
+  color: var(--texte);
+}
+.trajet .fiche :is(a, summary) {
+  color: var(--orange);
+  cursor: pointer;
+  min-height: var(--h-controle);
+  line-height: var(--i-corps);
+  padding-block: var(--f8);
+  box-sizing: border-box;
+}
+.trajet .fiche details {
+  margin-block: var(--f13);
+  border-top: var(--e-fin) solid var(--trait2);
+}
+.trajet .fiche .ui-btn {
+  white-space: normal;
+  height: auto;
+  text-align: left;
+  margin: var(--f3) var(--f3) 0 0;
+}
+.trajet .fiche small {
+  font-size: var(--t-aide);
+  color: var(--pale);
+}
+.trajet .fiche-point {
+  overflow-wrap: anywhere;
+}
+.trajet .fiche-point > div:first-child {
+  padding-block: 0;
+}
+.trajet .fiche-point h2 {
+  font-size: var(--t-titre);
+  line-height: var(--i-serre);
+  margin: 0 0 var(--f8);
+  text-wrap: pretty;
+}
+.trajet .fiche-point h3 {
+  color: var(--pale);
+  font-size: var(--t-aide);
+  margin: var(--f13) 0 var(--f3);
+}
+.trajet .fiche-point .fiche-etat,
+.trajet .fiche-actions {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--f5) var(--f8);
+}
+.trajet .fiche-etat strong {
+  font-size: var(--t-aide);
+}
+.trajet .fiche-etat [data-etat="bloque"] {
+  color: var(--c-panne);
+}
+.trajet .fiche-actions {
+  border-bottom: var(--e-fin) solid var(--trait2);
+  padding-bottom: var(--f13);
+}
+.trajet .fiche-actions .ui-btn {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .trajet .fiche-point {
+    width: 100%;
+    border-left: 0;
+    padding-inline: var(--f13);
+  }
+}
+.trajet .arbre-corps {
+  width: min(100%, 68rem);
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding-inline: var(--f13);
+}
+.trajet .arbre-corps {
+  overflow: auto;
+  font-size: var(--t-corps);
+  overscroll-behavior: contain;
+  flex: 1;
+  padding-bottom: var(--f34);
+  scrollbar-gutter: stable;
+}
+.trajet .arbre-corps small,
+.trajet .fiche small {
+  display: block;
+  font-size: var(--t-aide);
+  color: var(--pale);
+  line-height: var(--i-corps);
+}
+.trajet .vie {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--f3) var(--f8);
+  color: var(--pale);
+  font-size: var(--t-aide);
+  padding-block: var(--f8);
+}
+.trajet .vie .ici,
+.trajet .arbre-corps .appel small,
+.trajet .courant .code,
+.trajet .c1 {
+  color: var(--orange);
+}
+.trajet .essentiel {
+  display: flex;
+  align-items: center;
+  gap: var(--f21);
+  padding-block: var(--f13);
+}
+.trajet .essentiel .appel {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: var(--f13);
+  padding: var(--f5) 0;
+  flex: 1;
+}
+.trajet .appel strong {
+  display: block;
+  color: var(--texte);
+  font-size: var(--t-titre);
+  line-height: var(--i-serre);
+}
+.trajet .appel img {
+  width: var(--f34);
+  height: var(--f55);
+  object-fit: cover;
+  border-radius: var(--r-controle);
+}
+.trajet .bref {
+  flex: 1;
+  color: var(--texte);
+}
+.trajet .bref span {
+  display: inline-block;
+  min-width: 5em;
+  color: var(--pale);
+}
+.trajet .tronc {
+  --colonnes: minmax(0, 1fr) 10% 13% 10%;
+  position: relative;
+}
+.trajet .tronc::before {
+  content: "";
+  position: absolute;
+  inset: var(--f34) auto calc(var(--h-controle) / 2) var(--f3);
+  border-left: var(--e-fin) solid var(--trait-fort);
+  pointer-events: none;
+}
+.trajet .tronc .noeud,
+.trajet .legende {
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--colonnes);
+  text-align: center;
+  width: 100%;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+  min-height: var(--h-controle);
+}
+.trajet .legende {
+  color: var(--pale);
+  font-size: var(--t-aide);
+  min-height: var(--f34);
+  border-bottom: var(--e-fin) solid var(--trait2);
+}
+.trajet .legende > :first-child {
+  text-align: left;
+}
+.trajet .tronc .noeud > span:first-child {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  font-size: var(--t-corps);
+  color: var(--texte);
+  position: relative;
+  padding-left: var(--f21);
+}
+.trajet .tronc .noeud > span:first-child::before {
+  content: "";
+  position: absolute;
+  left: var(--f3);
+  width: var(--f13);
+  border-top: var(--e-fin) solid var(--trait-fort);
+}
+.trajet .code {
+  font-size: var(--t-aide);
+  font-weight: var(--g-fort);
+  color: var(--pale);
+  min-width: var(--f34);
+}
+.trajet .but {
+  position: absolute;
+  left: 37%;
+  font-size: var(--t-aide);
+  font-weight: var(--g-normal);
+  color: var(--pale);
+}
+.trajet .compte {
+  font-size: var(--t-corps);
+}
+.trajet .vide {
+  color: var(--tres-pale);
+}
+.trajet .c0 {
+  color: var(--c-ok);
+}
+.trajet .c2 {
+  color: var(--texte);
+}
+.trajet .ramure {
+  padding-block: var(--f21);
+  overflow-wrap: anywhere;
+}
+.trajet .ramure h2,
+.trajet .ramure p {
+  margin: 0 0 var(--f8);
+}
+.trajet .ramure h2,
+.trajet .arbre-corps h2 {
+  font-size: var(--t-corps);
+}
+.trajet .ramure h3 {
+  font-size: var(--t-corps);
+  margin: var(--f21) 0 var(--f5);
+}
+.trajet .etat {
+  border-left: var(--e-fin) solid var(--trait-fort);
+  padding-left: var(--f13);
+}
+.trajet .zone-0 h3 {
+  color: var(--c-ok);
+}
+.trajet .zone-1 h3 {
+  color: var(--orange);
+}
+.trajet .ramure .feuille {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: baseline;
+  gap: var(--f8);
+  padding: var(--f8) 0;
+}
+.trajet .feuille > span:last-child {
+  font-size: var(--t-corps);
+  color: var(--texte);
+}
+.trajet .zone-4 .feuille > span:last-child {
+  color: var(--pale);
+}
+.trajet .fiche > div:first-child {
+  justify-content: space-between;
+}
+@media (max-width: 920px) {
+  .trajet .but {
+    display: none;
+  }
+  .trajet .tronc {
+    --colonnes: minmax(0, 1fr) 11% 22% 14%;
+  }
+  .trajet .essentiel {
+    display: block;
+    padding-block: 0;
+  }
+  .trajet .bref {
+    font-size: var(--t-aide);
+  }
+  .trajet .arbre-corps {
+    scrollbar-gutter: auto;
+  }
+  .trajet .vie {
+    justify-content: flex-start;
+    line-height: var(--i-serre);
+  }
+  .trajet .arbre-corps .appel {
+    width: 100%;
+  }
+  .trajet .arbre-corps .noeud > span:first-child {
+    padding-left: var(--f13);
+  }
+  .trajet .tronc .noeud > span:first-child::before {
+    width: var(--f5);
+  }
+  .trajet .code {
+    min-width: var(--f21);
+    margin-right: var(--f5);
+  }
+}
+@media (max-width: 365px) {
+  .trajet .legende {
+    font-size: var(--t-aide);
+  }
+  .trajet .arbre-corps .noeud > span:first-child {
+    font-size: var(--t-aide);
+  }
+  .trajet .arbre-corps {
+    padding-inline: var(--f5);
+  }
+}
+.trajet .feuille .code {
+  white-space: nowrap;
+  flex: none;
+  min-width: var(--f34);
+}
+@media (min-width: 1100px) {
+  .trajet .tronc .noeud {
+    min-height: var(--h-controle);
+    height: clamp(var(--h-controle), 5vh, var(--h-ligne));
+  }
+}
+.trajet.mentale .arbre-corps {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  min-height: 0;
+  overflow: clip;
+  scrollbar-gutter: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.trajet.mentale .arbre-corps:active {
+  cursor: grabbing;
+}
+.trajet .carte-monde {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.trajet .carte-monde > svg {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.trajet .carte-monde .ui-btn:where(:not(.ui-outils > *, .ui-gestes > *, .rameau-ouvert *)) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  display: flex;
+  gap: var(--f8);
+  align-items: center;
+  justify-content: flex-start;
+  min-height: var(--h-ligne);
+  text-align: left;
+  padding: var(--f8) var(--f13);
+  font: var(--g-fort) var(--t-corps)/var(--i-serre) var(--sans);
+  white-space: normal;
+  box-sizing: border-box;
+}
+.trajet .carte-monde .carte-centre {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--f5);
+  background: var(--texte);
+  color: var(--fond);
+  border: 0;
+  border-radius: var(--r-panneau);
+  width: 10rem;
+  min-height: 10rem;
+  font-size: var(--t-corps);
+  text-align: center;
+}
+.trajet .carte-centre img {
+  width: var(--f55);
+  height: var(--f55);
+  object-fit: cover;
+  border-radius: var(--r-controle);
+  pointer-events: none;
+}
+.trajet .carte-centre strong {
+  font-size: var(--t-titre);
+  line-height: var(--i-serre);
+}
+.trajet .carte-centre .avance {
+  width: 90%;
+  height: var(--f8);
+  border-radius: var(--r-controle);
+  background: linear-gradient(to right, var(--menthe) var(--progres), var(--lavande) var(--progres));
+}
+.trajet .carte-monde .ui-btn.carte-noeud.carte-pole {
+  background: var(--ton);
+  color: var(--fond);
+  border-radius: var(--h-ligne);
+  border: 0;
+  width: max-content; /* grandit avec le texte, jamais plus étroit que ses voisins */
+  min-width: 15rem;
+  padding: var(--f8);
+  font-weight: var(--g-fort);
+}
+.trajet .carte-pole svg,
+.trajet .anneau {
+  box-sizing: border-box;
+  width: var(--f34);
+  height: var(--f34);
+  border-radius: 50%;
+  background: var(--fond);
+  color: var(--ton);
+  padding: var(--f5);
+  flex-shrink: 0;
+}
+.trajet .anneau {
+  min-width: 2.1em;
+  min-height: 2.1em;
+  margin-left: auto;
+  display: grid;
+  place-content: center;
+  color: var(--texte);
+  background:
+    radial-gradient(closest-side, var(--fond) 78%, transparent 82%),
+    conic-gradient(var(--texte) var(--progres), color-mix(in srgb, var(--fond) 30%, transparent) var(--progres));
+}
+.trajet .carte-code {
+  font-size: var(--t-aide);
+  font-weight: var(--g-fort);
+  flex: none;
+}
+.trajet .carte-monde .carte-point {
+  background: color-mix(in srgb, var(--ton) 11%, var(--fond));
+  color: var(--texte);
+  border-radius: var(--r-panneau);
+  border: var(--e-fin) solid color-mix(in srgb, var(--ton) 45%, var(--fond));
+  width: 17rem;
+  overflow-wrap: anywhere;
+}
+.trajet .carte-point .carte-code {
+  color: var(--ton);
+}
+.trajet .carte-monde .attenue {
+  opacity: 0.44;
+}
+.trajet .carte-monde .abandon {
+  opacity: 0.56;
+}
+.trajet .carte-monde .ui-btn:where(:not(.ui-outils > *, .ui-gestes > *, .rameau-ouvert *)):is(:focus-visible, :hover, [aria-pressed="true"], .retenu) {
+  opacity: 1;
+  outline: var(--f3) solid var(--texte);
+  outline-offset: var(--f3);
+}
+.trajet .carte-noeud.actuel:after,
+.trajet .carte-noeud.attente:after,
+.trajet .carte-pole.planifie:after {
+  content: "Your turn";
+  position: absolute;
+  top: 0;
+  translate: 0 -70%; /* ne descend pas sur le nombre, quelle que soit la taille du texte */
+  right: var(--f13);
+  background: var(--orange);
+  color: var(--fond);
+  font-size: var(--t-aide);
+  font-weight: var(--g-fort);
+  padding: 0 var(--f5);
+  border-radius: var(--r-controle);
+}
+.trajet .carte-pole.planifie:after {
+  content: "Scheduled";
+  background: var(--texte);
+}
+.trajet .etat-carte,
+.trajet .etat-carte > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--f8);
+  color: var(--pale);
+  font-size: var(--t-aide);
+}
+.trajet .etat-carte {
+  gap: var(--f13);
+  padding-bottom: var(--f5);
+}
+@media (max-width: 1099px) {
+  .trajet .etat-carte > span,
+  .trajet .etat-carte:not(:has(> small)) {
+    display: none;
+  }
+}
+.trajet .pastille {
+  display: inline-grid;
+  place-content: center;
+  box-sizing: border-box;
+  width: var(--f13);
+  height: var(--f13);
+  border: var(--f2) solid var(--ton, var(--pale));
+  border-radius: 50%;
+  flex: none;
+}
+.trajet [data-etat="Anticipé"] .pastille {
+  border-style: dotted;
+}
+.trajet [data-etat="Maintenant"] .pastille {
+  background: var(--orange);
+  border-color: var(--orange);
+}
+.trajet [data-etat="Fait"] .pastille {
+  background: var(--vert);
+  border: none;
+}
+/* Catégorie : elle range des tâches, sans pastille d’état. */
+body.rb[data-vue] .trajet .carte-monde .carte-rang {
+  background: color-mix(in srgb, var(--ton) 18%, var(--fond));
+}
+body.rb[data-vue] .trajet .carte-monde .carte-pole[aria-pressed="true"] {
+  background: var(--ton);
+}
+.trajet .carte-nombre {
+  position: relative;
+  margin-left: auto;
+  color: var(--ton);
+  font-size: var(--t-aide);
+}
+.trajet .carte-bas {
+  padding: var(--f5) var(--f13) var(--f8);
+  border-top: var(--e-fin) solid var(--trait2);
+  background: var(--carte);
+}
+.trajet .carte-chemin {
+  display: flex;
+  align-items: center;
+  gap: var(--f8);
+  overflow-x: auto;
+  white-space: nowrap;
+  font-size: var(--t-corps);
+}
+.trajet .carte-chemin > * { flex: none; }
+.trajet .carte-chemin .ui-btn { padding-inline: 0; }
+.trajet .carte-chemin .ui-btn::after { content: "›"; margin-inline-start: var(--f8); }
+.trajet .carte-monde .ui-btn.carte-actions {
+  width: var(--h-controle);
+  min-height: var(--h-controle);
+  justify-content: center;
+  padding: 0;
+}
+.trajet .carte-monde .carte-pole + .carte-actions {
+  color: var(--fond);
+}
+.trajet.mentale .fiche {
+  z-index: 2;
+}
+@media (max-width: 600px) {
+  .trajet .carte-bas { padding-bottom: var(--f21); }
+  .trajet .carte-monde .carte-centre {
+    width: 8rem;
+    min-height: 9rem;
+  }
+  .trajet .carte-monde .ui-btn.carte-noeud.carte-pole {
+    min-width: 14rem;
+    min-height: var(--f55);
+    gap: var(--f5);
+  }
+  .trajet .carte-monde .ui-btn.carte-noeud.carte-point {
+    width: 13rem;
+    padding-inline: var(--f8);
+  }
+}
+.trajet .carte-monde .ui-btn.carte-noeud:has(+ .carte-actions) {
+  padding-inline-end: var(--h-controle);
+}
+.trajet .carte-lecteur {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.trajet .carte-centre .carte-but {
+  font-size: var(--t-aide);
+  overflow-wrap: anywhere;
+}
+.trajet .carte-noeud.actuel:after { content: "Now"; }
+
+/* Où travaille le CEO : bandeau permanent et tâche marquée dans l’arbre. */
+body.rb[data-vue] .trajet .carte-ceo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--f3) var(--f13);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--h-controle);
+  padding: var(--f8) var(--f13);
+  border: 0;
+  border-radius: 0;
+  background: var(--pan);
+  color: var(--texte);
+  font-size: var(--t-aide);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.trajet .carte-ceo strong {
+  font-size: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--f8);
+}
+.trajet .carte-ceo[data-etat="bloque"] { --ton: var(--rouge); }
+body.rb[data-vue] .trajet .carte-ceo[data-vit] {
+  --ton: var(--vert);
+  background: color-mix(in srgb, var(--vert) 18%, var(--fond));
+}
+.trajet .carte-ceo[data-vit] .pastille { background: var(--vert); }
+.trajet .carte-ceo-tache { font-weight: var(--g-fort); }
+.trajet .carte-monde .carte-noeud.ceo:not(:focus-visible, [aria-pressed="true"]) { outline: var(--f3) dashed var(--vert); outline-offset: var(--f3); }
+.trajet .carte-monde .carte-noeud.ceo-vit:not(:focus-visible, [aria-pressed="true"]) { outline-style: solid; }
+.trajet .carte-monde .carte-point.ceo-vit { background: color-mix(in srgb, var(--vert) 26%, var(--fond)); }
+.trajet .carte-noeud.ceo:before {
+  content: "CEO task";
+  position: absolute;
+  top: calc(-1 * var(--f13));
+  left: var(--f13);
+  background: var(--vert);
+  color: var(--fond);
+  font-size: var(--t-aide);
+  font-weight: var(--g-fort);
+  padding: 0 var(--f5);
+  border-radius: var(--r-controle);
+}
+.trajet .carte-noeud.ceo-vit:before { content: "The CEO is working here"; }
+/* Catégorie où un agent travaille : anneau fixe, et pulsation lente si le mouvement est accepté. */
+.trajet .carte-monde .ui-btn.carte-noeud.carte-pole.vit {
+  opacity: 1;
+  box-shadow: 0 0 0 var(--f5) var(--vert);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trajet .carte-monde .ui-btn.carte-noeud.carte-pole.vit { animation: pole-vit var(--d-souffle) ease-in-out infinite alternate; }
+  @keyframes pole-vit { to { background: color-mix(in srgb, var(--ton) 60%, var(--texte)); box-shadow: 0 0 0 var(--f5) transparent; } }
+  .trajet .carte-ceo[data-vit] .pastille,
+  .trajet .carte-monde .carte-noeud.ceo-vit:not(:focus-visible, [aria-pressed="true"]) { animation: ceo-vit var(--d-souffle) ease-in-out infinite alternate; }
+  @keyframes ceo-vit { to { outline-color: transparent; border-color: transparent; } }
+}
+/* Vue d’ensemble : le vert ne sert qu’au point « En cours », l’orange à ce qui attend VJ. */
+.trajet .carte-monde.atlas .ui-btn.carte-noeud.atlas-projet {
+  background: var(--trajet-fiche);
+  border-color: var(--trait-fort);
+}
+.trajet .carte-monde.atlas .ui-btn.carte-noeud {
+  font-size: var(--t-corps);
+  line-height: var(--i-titre);
+}
+.trajet .carte-monde.atlas .ui-btn:where(:not(.ui-outils > *, .ui-gestes > *, .rameau-ouvert *)) {
+  justify-content: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+  min-height: var(--h-controle);
+}
+.trajet .atlas .atlas-note { position: absolute; color: var(--pale); font-size: var(--t-aide); text-align: center; }
+.trajet .carte-monde.atlas .ui-btn.atlas-tache {
+  --ton: var(--vert);
+  --cap-doux: var(--pale);
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  padding: var(--f13);
+  line-height: var(--i-corps);
+  background: var(--trajet-fiche);
+  border-color: var(--trait-fort);
+  border-radius: var(--r-panneau);
+}
+.trajet .atlas-tache .atlas-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--f8); }
+.trajet .atlas-tache .atlas-qui { display: inline-flex; align-items: center; gap: var(--f5); min-inline-size: 0; flex: 1 1 0; color: var(--pale); font-size: var(--t-aide); font-weight: var(--g-normal); }
+/* Une seule ligne : le nom du modèle se coupe d’abord, il se relit en entier dans la tâche dépliée. */
+.trajet .atlas-tache :is(.atlas-type, .atlas-qui > span:not(.cap-logo)) { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.trajet .atlas-tache .atlas-intitule { display: flex; align-items: baseline; justify-content: space-between; gap: var(--f8); }
+.trajet .atlas-tache .atlas-intitule-chat { align-items: center; }
+.trajet .atlas-intitule-chat > .atlas-quoi { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+/* Réserver la largeur avant le passage de « 9 min » à « 10 min ». */
+.trajet .atlas-tache .cap-age { flex: none; min-inline-size: 9ch; text-align: end; font-weight: var(--g-moyen); }
+/* Plusieurs agents dans une carte : une ligne chacun, le titre se coupe, il se relit en entier une fois la carte ouverte. */
+.trajet .atlas-agent { display: flex; align-items: center; gap: var(--f8); min-inline-size: 0; font-size: var(--t-aide); font-weight: var(--g-moyen); }
+.trajet .atlas-agent > .atlas-quoi { flex: 1; min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.trajet .atlas-tache .cap-sous { display: grid; padding-inline-start: var(--f5); font-weight: var(--g-normal); }
+.trajet .atlas-tache .cap-nombre { color: var(--pale); font-size: var(--t-aide); }
+.trajet .atlas-tache .cap-enfant { position: relative; padding-block-start: var(--f5); padding-inline-start: var(--f13); }
+.trajet .atlas-tache .cap-enfant::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; border-left: var(--e-fin) solid var(--trait-fort);
+}
+.trajet .atlas-tache .cap-enfant:last-child::before { bottom: calc(50% - var(--f2)); }
+.trajet .atlas-tache .cap-enfant::after {
+  content: ""; position: absolute; top: calc(50% + var(--f2)); left: 0; width: var(--f13); border-top: var(--e-fin) solid var(--trait-fort);
+}
+.trajet .atlas-tache .cap-pt { background: var(--vert); }
+.trajet .atlas-type { color: var(--pale); font-size: var(--t-aide); font-weight: var(--g-normal); }
+.trajet .atlas-vide { text-align: center; margin: var(--f34); }
+.trajet .embleme {
+  flex: none; display: inline-grid; place-items: center; width: var(--trajet-grille); height: var(--trajet-grille);
+  border-radius: var(--r-controle); background: var(--s-releve) center / contain no-repeat;
+  color: var(--lavande); font: var(--g-fort) var(--t-aide)/var(--i-net) var(--sans);
+}
+.trajet .embleme.embleme-logo { font-size: 0; }
+.trajet .atlas .ui-btn[data-atlas] { display: flex; align-items: center; gap: var(--f8); padding-inline: var(--f8); }
+.trajet .atlas .atlas-groupe { position: absolute; margin: 0; color: var(--pale); font-size: var(--t-corps); }
+.trajet .arbre-corps .ui-btn.mp-renommer {
+  position: static; display: inline-flex; align-items: center; justify-content: flex-start; gap: var(--f8); padding: 0;
+  font: var(--g-fort) var(--t-corps)/var(--i-serre) var(--sans); text-align: left; min-height: var(--h-controle); color: var(--texte);
+}
+.trajet .mp-renommer small { color: var(--pale); font: var(--g-normal) var(--t-aide)/var(--i-net) var(--sans); font-variant-numeric: tabular-nums; }
+/* Un projet réduit à son icône : hauteur doigt à toucher, le nombre d’idées à choisir en coin. */
+.trajet .arbre-corps .ui-btn.projet-icone {
+  display: inline-grid; place-items: center; position: relative; width: var(--h-doigt); min-width: 0; min-height: var(--h-doigt); padding: 0;
+  background: none; border-color: transparent;
+}
+.trajet .arbre-corps .atlas .ui-btn.projet-icone { position: absolute; }
+.trajet .arbre-corps .projet-icone[aria-expanded="true"] { border-color: var(--lavande); }
+.trajet .projet-icone .atlas-choix {
+  position: absolute; top: calc(-1 * var(--f3)); right: calc(-1 * var(--f3)); margin: 0; padding: var(--f2) var(--f5);
+  background: var(--trajet-fiche); border-radius: var(--r-controle); line-height: var(--i-net);
+}
+.trajet .projet-icone .atlas-choix > :first-child { display: none; }
+.trajet .atlas [data-taille-carte] .atlas-projet { cursor: grab; user-select: none; -webkit-touch-callout: none; }
+.trajet .atlas [data-taille-carte].mp-glisse .atlas-projet { cursor: grabbing; }
+.trajet .atlas [data-taille-carte="1"] { min-height: calc(var(--h-ligne) + var(--h-controle)); }
+.trajet .atlas [data-taille-carte="-1"] .avance-texte { -webkit-line-clamp: 2; }
+.trajet .atlas [data-taille-carte="1"] .avance-texte { -webkit-line-clamp: 8; }
+/* Le projet s'ouvre par son nom, la proposition par son propre bouton. */
+.trajet .avance { position: relative; display: flex; min-width: 0; }
+.trajet .atlas .avance {
+  position: absolute; flex-direction: column;
+  background: var(--trajet-fiche); border: var(--e-fin) solid var(--bord, var(--trait-fort)); border-radius: var(--r-panneau);
+}
+.trajet .atlas .avance .ui-btn { position: static; }
+.trajet .atlas .mp-projet-ligne { position: absolute; display: flex; align-items: stretch; }
+.trajet .atlas .mp-projet-ligne .ui-btn { position: static; }
+.trajet .atlas .mp-projet-ligne > .atlas-projet { flex: 1; min-width: 0; padding-right: var(--h-doigt); }
+.trajet .atlas .mp-projet-ligne > .ui-gestes { --gestes: 1; --gestes-clic: auto; inset: 0 0 0 auto; align-items: center; }
+.trajet .atlas .mp-redimensionne { z-index: 3; }
+.trajet .atlas :is(.avance, .mp-projet-ligne) > .ui-btn.mp-taille {
+  position: absolute; inset: auto 0 0 auto; z-index: 1; touch-action: none;
+  cursor: nwse-resize; color: var(--texte); background: var(--fond2);
+}
+.trajet .atlas .mp-projet-ligne:has(.mp-taille) > .ui-gestes { inset-inline-end: var(--h-doigt); }
+.trajet .atlas .mp-projet-ligne:has(.mp-taille) > .atlas-projet { padding-right: calc(2 * var(--h-doigt)); }
+.trajet .atlas .avance:has(.mp-taille) .ui-btn.ui-ecouter { right: var(--h-doigt); }
+.trajet .atlas .avance:has(.mp-taille) .avance-pied { padding-right: calc(var(--h-doigt) + var(--h-controle)); }
+.trajet .atlas .avance[data-dimensions-carte] {
+  min-height: calc(var(--h-ligne) + var(--h-controle) + 2 * var(--e-fin));
+}
+.trajet .atlas .avance[data-dimensions-carte] :is(.avance-entete, .avance-pied) { flex: none; overflow: hidden; }
+.trajet .atlas .avance[data-dimensions-carte] .avance-entete { flex-wrap: nowrap; }
+.trajet .atlas .avance[data-dimensions-carte] .projet-recent { min-width: 0; overflow: hidden; }
+.trajet .atlas .avance[data-dimensions-carte] .intitule { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trajet .atlas .avance[data-dimensions-carte] .avance-action { min-height: 0; overflow: hidden; }
+.trajet .atlas .avance[data-dimensions-carte] .avance-texte { -webkit-line-clamp: unset; }
+.trajet .atlas .mp-projet-ligne[data-dimensions-carte] { min-height: var(--h-doigt); }
+.trajet .atlas .mp-projet-ligne[data-dimensions-carte] .atlas-projet { overflow: hidden; text-overflow: ellipsis; }
+.trajet .avance-entete { display: flex; align-items: center; flex-wrap: wrap; padding-right: var(--f5); }
+.trajet .carte-monde.atlas .ui-btn[data-atlas].projet-recent {
+  display: block; flex: 1; min-width: min(100%, calc(var(--f89) + var(--f21))); min-height: var(--h-ligne);
+  padding: var(--f8) var(--f5) var(--f8) var(--f13); text-align: left; font-weight: var(--g-normal); line-height: var(--i-corps);
+  background: none; border: 0; border-radius: var(--r-panneau);
+}
+.trajet .atlas .avance[data-ton="decider"] { --bord: var(--orange); }
+.trajet .avance-entete .ui-gestes { position: static; flex: none; --gestes: 1; --gestes-clic: auto; }
+.trajet .avance-tete { display: flex; align-items: center; gap: var(--f8); }
+.trajet .avance-tete .embleme { width: var(--f34); height: var(--f34); flex: none; }
+.trajet .avance-tete .intitule { min-width: 0; overflow-wrap: anywhere; white-space: normal; font-weight: var(--g-fort); }
+.trajet .avance-etat { flex: none; display: inline-flex; align-items: center; gap: var(--f5); color: var(--pale); font-size: var(--t-aide); }
+.trajet .avance[data-ton="decider"] .avance-etat { color: var(--orange); }
+.trajet .atlas-projet > .avance-etat { margin-left: auto; font-weight: var(--g-normal); }
+.trajet .atlas-projet > .atlas-choix + .avance-etat { margin-left: 0; }
+.trajet .atlas .avance .avance-action {
+  display: block; width: auto; margin-inline: var(--f8); padding: var(--f8);
+  text-align: left; color: var(--texte); background: var(--fond);
+  white-space: normal; border: var(--e-fin) solid var(--trait-fort); border-radius: var(--r-controle);
+}
+.trajet .avance-proposition { display: grid; gap: var(--f5); min-width: 0; }
+.trajet .avance-action-tete { display: flex; justify-content: space-between; color: var(--lavande); font-size: var(--t-aide); }
+.trajet .avance-texte {
+  overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4;
+  overflow-wrap: anywhere; font-size: var(--t-corps); font-weight: var(--g-normal); line-height: var(--i-corps);
+}
+.trajet .avance small { color: var(--pale); font-size: var(--t-aide); font-variant-numeric: tabular-nums; }
+.trajet .avance-proposition small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* L’état et le compte partagent la rangée des boutons : rien de vide sous le texte. */
+.trajet .avance-pied { display: flex; align-items: center; min-height: var(--h-controle); margin-top: auto; padding-inline-end: var(--h-controle); white-space: nowrap; }
+.trajet .avance-info { display: flex; flex: 1; align-items: center; gap: var(--f8); min-width: 0; overflow: hidden; }
+.trajet .avance-info > :first-child { margin-inline-start: var(--f13); }
+.trajet .avance-info small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Écouter cette carte : l'icône du coin, le texte n'apparaît qu'en cas d'échec. */
+.trajet .arbre-corps .avance .ui-btn.ui-ecouter { position: absolute; left: auto; top: auto; right: 0; bottom: 0; margin: 0; min-inline-size: var(--h-controle); min-height: var(--h-controle); color: var(--pale); }
+.trajet .arbre-corps .avance .ui-btn.ui-ecouter.icone { width: var(--h-controle); background: none; }
+.trajet .arbre-corps .avance .ui-btn.ui-ecouter.on { color: var(--orange); }
+.trajet .avance:has(.ui-ecouter:not(.icone)) .avance-pied { visibility: hidden; }
+.trajet .arbre-corps .avance .ui-btn.avance-lien { flex: none; width: auto; min-inline-size: var(--h-doigt); padding-inline: var(--f8); color: var(--lavande); font-size: var(--t-aide); }
+.trajet .commande-projet { display: flex; gap: var(--f8); flex-wrap: wrap; align-items: center; }
+.trajet .commande-projet [role="status"]:empty { display: none; }
+/* Un projet ouvert sur place : ses idées, ses décisions et ses agents, sous son nom. */
+.trajet :is(.arbre-corps, .mp-fiche) .ui-btn.rameau {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--f5); text-align: left;
+  padding: var(--f8) var(--f13); min-height: var(--h-ligne); white-space: normal; overflow-wrap: anywhere;
+  font-size: var(--t-corps); line-height: var(--i-corps); font-weight: var(--g-moyen); color: var(--texte);
+  background: var(--trajet-fiche); border: var(--e-fin) solid var(--trait-fort);
+}
+/* Dépliée, la carte garde son cadre autour du titre et de tout son contenu. */
+.trajet .rameau-ouvert { box-sizing: border-box; background: var(--trajet-fiche); border: var(--e-fin) solid var(--trait-fort); border-radius: var(--r-panneau); }
+.trajet .atlas .rameau-ouvert { position: absolute; cursor: auto; }
+.trajet .rameau-ouvert[data-ton="decider"] { border-color: color-mix(in srgb, var(--orange) 55%, transparent); }
+.trajet :is(.arbre-corps, .mp-fiche) .rameau-ouvert .ui-btn.rameau[data-ton] { width: 100%; border-color: transparent; font-weight: var(--g-fort); }
+.trajet :is(.arbre-corps, .mp-fiche) .rameau-ouvert .ui-btn.atlas-tache { width: 100%; margin: 0; border-color: transparent; gap: var(--f8); font-weight: var(--g-fort); }
+.trajet .rameau-ouvert .cap-corps-agent { display: grid; justify-items: start; gap: var(--f8); padding: var(--f5) var(--f13) var(--f13); overflow-wrap: anywhere; color: var(--pale); font-size: var(--t-aide); }
+.trajet .rameau-ouvert .cap-corps-agent p { margin: 0; }
+.trajet .rameau-ouvert .cap-b-fiche { padding: var(--f8) var(--f13) var(--f13); }
+.trajet .rameau-ouvert textarea { user-select: text; touch-action: auto; }
+.trajet .rameau[aria-expanded] .atlas-tete { display: flex; align-items: center; }
+.trajet :is(.rameau, .atlas-tache)[aria-expanded] .atlas-tete::after { content: ""; flex: none; width: 6px; height: 6px; margin: 0 var(--f3) 0 auto; border: solid var(--pale); border-width: 0 var(--e-fleche) var(--e-fleche) 0; transform: rotate(-45deg); }
+.trajet :is(.rameau, .atlas-tache)[aria-expanded="true"] .atlas-tete::after { transform: rotate(45deg); }
+.trajet :is(.arbre-corps, .mp-fiche) .ui-btn.rameau[data-ton="decider"] { border-color: color-mix(in srgb, var(--orange) 55%, transparent); }
+/* Le trait du canevas passe derrière : le fond reste plein, même survolé. */
+.trajet :is(.arbre-corps, .mp-fiche) .ui-btn.rameau:hover:not(:disabled) { background: linear-gradient(var(--bouton-survol), var(--bouton-survol)), var(--trajet-fiche); }
+.trajet .rameau .atlas-intitule { text-wrap: balance; }
+.trajet .rameau .atlas-tete > span { display: inline-flex; align-items: center; gap: var(--f8); color: var(--pale); font-size: var(--t-aide); font-weight: var(--g-normal); }
+.trajet :is(.arbre-corps, .mp-fiche) .ui-btn.rameau.rameau-pole { flex-flow: row wrap; align-items: center; align-content: center; gap: var(--f5); min-height: var(--h-controle); padding-inline: var(--f5); }
+.trajet .rameau-pole svg { flex: none; width: var(--f21); height: var(--f21); fill: none; stroke: var(--ton); stroke-width: var(--icone-trait); }
+/* Le compteur passe sous le nom si son mot le plus long ne tient plus à côté. */
+.trajet .rameau-pole > span { flex: 1 1 min-content; overflow-wrap: break-word; max-width: calc(100% - var(--f21) - var(--f5)); }
+@media (max-width: 759px) { .trajet .rameau-pole svg { width: calc(var(--f21) - var(--f5)); height: calc(var(--f21) - var(--f5)); } }
+.trajet .rameau-pole small { flex: none; white-space: nowrap; margin-left: auto; color: var(--pale); font-size: var(--t-aide); font-variant-numeric: tabular-nums; }
+.trajet :is(.arbre-corps, .mp-fiche) .ui-btn.rameau-pole[aria-expanded="true"] { border-color: var(--ton); }
+.trajet .rameau-note { margin: 0; padding-inline-start: var(--f13); color: var(--pale); font-size: var(--t-corps); }
+.trajet .atlas .rameau-note, .trajet .atlas > a.ui-btn { position: absolute; box-sizing: border-box; }
+.trajet .atlas-choix { display: inline-flex; align-items: center; gap: var(--f5); margin-left: auto; color: var(--orange); font-size: var(--t-aide); font-weight: var(--g-fort); font-variant-numeric: tabular-nums; }
+.trajet .atlas .ui-outils { position: absolute; }
+.trajet .atlas .atlas-sites { flex-wrap: wrap; }
+.trajet .arbre-corps .ui-btn.atlas-projet:not(.projet-icone) { justify-content: flex-start; text-align: left; }
+.trajet .arbre-corps .atlas-projet:not(.projet-icone) .atlas-choix { margin-left: auto; }
+
+.trajet .mp-annulation:not([hidden]) {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(var(--h-doigt) + var(--f21) + env(safe-area-inset-bottom));
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: var(--f13);
+  padding: var(--f5) var(--f8) var(--f5) var(--f13);
+  max-width: calc(100% - var(--f21));
+  box-sizing: border-box;
+  border: var(--e-fin) solid var(--trait-fort);
+  border-radius: var(--r-panneau);
+  background: var(--carte);
+  color: var(--texte);
+  font-size: var(--t-corps);
+  pointer-events: none;
+}
+.trajet .mp-annulation .ui-btn { pointer-events: auto; min-height: var(--h-doigt); }

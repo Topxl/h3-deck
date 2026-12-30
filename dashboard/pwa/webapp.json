@@ -1,0 +1,22 @@
+{
+  "name": "QG for Hermes",
+  "short_name": "QG",
+  "lang": "en",
+  "start_url": "launch.html?surface=webapp",
+  "scope": "../../../",
+  "display": "standalone",
+  "theme_color": "#110f1a",
+  "background_color": "#110f1a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

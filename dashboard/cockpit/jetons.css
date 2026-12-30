@@ -1,0 +1,147 @@
+/* LE style du QG. Changer une valeur ici change toutes les pages, la connexion et la barre du téléphone.
+
+   Changer…                      la ligne
+   le fond                       --fond (les panneaux : --pan, --carte) ; fond clair : aussi --ambiance et --texte
+   la couleur des boutons        --orange (action, choix) ; --viol (les autres boutons, traits, voiles)
+   la police                     --sans (police à charger dans polices.css)
+   la taille du texte            --t-aide, --t-corps, --t-titre, --t-chiffre
+   les arrondis                  --r-panneau, --r-controle ; --bouton-arrondi pour les seuls boutons
+   l'air entre les panneaux      --espace-panneaux, --retrait-panneau
+   la hauteur des boutons        --h-doigt (téléphone), --h-souris (ordinateur)
+   l'épaisseur des traits        --e-fin, --e-fort
+   les icônes                    --icone-taille, --icone-trait
+   la vitesse des mouvements     --d-vite, --d-moyen, --d-lent
+
+   Deux styles, au choix dans Configuration : ces lignes donnent le classique, le bloc .rb.verre en bas donne le verre.
+
+   Aucune autre feuille n'a le droit d'écrire ces valeurs : tests/test_design_systeme.py bloque la mise en ligne.
+   Les transparences dérivent des couleurs pleines. Reste à part : 1100 px, le passage à l'ordinateur : le navigateur refuse de lire ce seuil ici. */
+html:has(body.rb.verre) { --fond: #0b0618; }
+.rb {
+  --menu-marge: var(--f3);
+  --menu-retrait: var(--f8);
+  --menu-ecart: var(--f8);
+  --ambiance: dark;   /* dark ou light : barres de défilement, calendriers et champs du navigateur */
+
+  /* Fonds, du plus profond au plus proche */
+  --fond: #0b0618; --pan: #0d071d; --carte: #100823; --fond2: #120a26;
+  --s-creux: color-mix(in srgb, var(--texte) 5.5%, transparent);
+  --s-releve: color-mix(in srgb, var(--viol) 22%, transparent);
+  --s-tete: color-mix(in srgb, var(--viol) 22%, var(--fond));   /* boutons du haut au téléphone : plein, la page passe derrière */
+  --voile: color-mix(in srgb, var(--noir) 65%, transparent);
+
+  /* Texte : principal, secondaire et discret (7:1 sur le fond) */
+  --texte: #f4efff; --pale: #b0a6cf; --tres-pale: #a298c4; --sur-orange: #1a0d00; --noir: #000;
+
+  /* Traits : séparer, souligner, contour net */
+  --trait: color-mix(in srgb, var(--viol) 18%, transparent);
+  --trait2: color-mix(in srgb, var(--viol) 30%, transparent);
+  --trait-fort: color-mix(in srgb, var(--pale) 50%, transparent);
+
+  /* Rôles : ambre = agir ou choisi ; vert, jaune, rouge = état, jamais décor */
+  --orange: #ffb84c; --c-choisi: color-mix(in srgb, var(--orange) 13%, transparent);
+  --vert: #6fe3a8; --jaune: #f2e46b; --rouge: #ff5a4a;
+  --c-ok: var(--vert); --c-attention: var(--jaune); --c-panne: #ff7a6c;
+
+  /* Catégories : projets, agents, familles, graphiques */
+  --viol: #a98bff; --bleu: #6d3cff; --cyan: #4cc9f0; --azur: #7d9bff; --menthe: #5fd8c0; --mauve: #e0a0ff;
+  --rose: #ff7aa8; --corail: #ff8a5c; --or: #f5c542; --sable: #d8c9a3; --lavande: #a9b4d6;
+  --teinte-force: 52%; --teinte-clarte: 62%;   /* couleurs tirées d'un nom (projets, missions, dossiers) */
+  --openrouter: var(--viol); --openrouter-f: color-mix(in srgb, var(--openrouter) 13%, transparent); --openrouter-t: color-mix(in srgb, var(--openrouter) 45%, transparent);
+  --refuseless: #2ee0c0; --refuseless-f: color-mix(in srgb, var(--refuseless) 12%, transparent);
+
+  /* Texte : une police, quatre tailles, un rôle chacune (DESIGN.md) : 13, 21, 34 de Fibonacci, 16 = leur milieu géométrique entre 13 et 21.
+     --mono = chiffres ; --code = code recopié, aligné colonne par colonne. --z-texte et --z-interface : page Configuration, « Taille ». */
+  --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: var(--sans);
+  --code: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --t-aide: calc(13px * var(--z-texte, 1)); --t-corps: calc(16px * var(--z-texte, 1)); --t-titre: calc(21px * var(--z-texte, 1)); --t-chiffre: calc(34px * var(--z-texte, 1));
+  --g-normal: 400; --g-moyen: 500; --g-fort: 600;
+
+  /* Espaces (suite de Fibonacci), arrondis, hauteurs au doigt */
+  --f2: calc(2px * var(--z-interface, 1)); --f3: calc(3px * var(--z-interface, 1)); --f5: calc(5px * var(--z-interface, 1)); --f8: calc(8px * var(--z-interface, 1)); --f13: calc(13px * var(--z-interface, 1)); --f21: calc(21px * var(--z-interface, 1)); --f34: calc(34px * var(--z-interface, 1)); --f55: calc(55px * var(--z-interface, 1)); --f89: calc(89px * var(--z-interface, 1));
+  --espace-panneaux: var(--f13); --retrait-panneau: var(--f13);
+  --h-tete: calc(var(--h-controle) + 2 * var(--f5));   /* en-tête du téléphone : 5 au-dessus, 5 au-dessous */
+  --r-panneau: var(--f13); --r-controle: var(--f8); --r-rond: 999px;
+  --h-doigt: calc(44px * var(--z-interface, 1)); --h-souris: calc(34px * var(--z-interface, 1)); --h-controle: var(--h-doigt); --h-ligne: calc(55px * var(--z-interface, 1)); --h-courbe: 131px; --h-jauge: 8px;
+  --studio-apercu-large: 680px; --studio-apercu-mobile: 375px;
+
+  /* Épaisseur des traits : bord et séparation, contour appuyé, chevron dessiné */
+  --e-fin: 1px; --e-fort: 2px; --e-fleche: 1.5px;
+
+  /* Interligne : une seule ligne, serré, titre, corps, lecture longue */
+  --i-net: 1; --i-serre: 1.2; --i-titre: 1.3; --i-corps: 1.4; --i-lecture: 1.5;
+
+  /* Effacement : indisponible, secondaire, presque plein */
+  --o-eteint: .35; --o-discret: .6; --o-doux: .8;
+
+  /* Mouvement : réponse à un geste, ouverture, grand déplacement, attente */
+  --d-vite: .15s; --d-moyen: .22s; --d-lent: .4s; --d-souffle: 1.6s;
+  /* Courbes : arriver, aller d'un point à un autre, tiroir ; puis l'enfoncement d'un bouton et d'une rangée large */
+  --m-sortie: cubic-bezier(.23, 1, .32, 1); --m-tiroir: cubic-bezier(.32, .72, 0, 1);
+  --m-presse: .96; --m-presse-large: .985;
+
+  /* Largeurs : page entière au bureau, colonne de lecture */
+  --l-page: 1680px; --l-lecture: 720px;
+
+  /* Boutons et icônes de l'interface */
+  --bouton-arrondi: var(--r-controle);
+  --bouton-trait: 0;
+  --bouton-police: var(--g-moyen) var(--t-aide)/var(--i-corps) var(--sans);
+  --bouton-fond: var(--s-releve);
+  --bouton-survol: color-mix(in srgb, var(--viol) 34%, transparent);
+  --bouton-choisi: var(--c-choisi);
+  --bouton-principal: var(--orange);
+  --icone-taille: calc(18px * var(--z-interface, 1));
+  --icone-trait: 1.6;
+  --icone-bout: round;
+
+  /* Navigation et commandes groupées */
+  --s-navigation: color-mix(in srgb, var(--pan) 90%, transparent);
+  --flou-navigation: 16px;
+}
+/* Hauteur d'un contrôle à la souris */
+@media (min-width: 1100px) { .rb { --h-controle: var(--h-souris); } }
+/* Toile des décisions : volet, grille et fond des fiches. */
+.rb {
+  --trajet-volet: 416px; --trajet-grille: 26px;
+  --trajet-fiche: color-mix(in srgb, var(--lavande) 10%, var(--fond));
+}
+/* Style « Verre » violet et bleu : ne redit que ce qui change. */
+.rb.verre {
+  --pan: rgb(14 8 36 / .66); --carte: var(--pan); --fond2: #1a1140;
+  --texte: #fff; --pale: #dcd5f7; --tres-pale: #cfc6f0; --sur-orange: #140a33;
+  --trait: rgb(207 196 255 / .17); --trait2: rgb(207 196 255 / .28); --trait-fort: rgb(207 196 255 / .5);
+  --orange: #d9ceff; --c-choisi: rgb(169 139 255 / .3); --viol: #b9a4ff; --s-releve: rgb(185 164 255 / .2); --s-creux: rgb(185 164 255 / .13); --s-tete: #2c2158;
+  --vert: #6fe3a8; --jaune: #f2e46b; --rouge: #ff9d95; --c-panne: #ffaaa2;
+  --menthe: #7fb2ff; --rose: #c9a6ff; --lavande: #cfc6f0; --azur: #7fb2ff;
+  --r-panneau: var(--f21); --r-controle: var(--f13); --bouton-arrondi: var(--r-rond); --bouton-survol: rgb(185 164 255 / .34);
+  --s-navigation: transparent; --flou-navigation: 0px; --trajet-fiche: #1a1140;
+  --ve-fondu-mobile: linear-gradient(var(--fond) var(--f2), transparent min(20%, var(--f89) + var(--f55)), transparent calc(100% - min(20%, var(--f89) + var(--f55))), var(--fond) calc(100% - var(--f2))), linear-gradient(rgb(0 0 0 / .25) 0 0);
+  --ve-fond-fil: linear-gradient(var(--fond) var(--f2), var(--ve-pied) var(--f89), var(--ve-pied) calc(100% - var(--f89)), var(--fond) calc(100% - var(--f2)));
+  --ve-flou: blur(21px) saturate(1.5);
+  --ve-bord: inset 1px 1px 1px -.3px rgb(226 217 255 / .62), inset -1px -1px 1px -.3px rgb(150 170 255 / .4), inset 0 0 21px rgb(185 164 255 / .1), 0 13px 21px -13px rgb(4 0 18 / .7);
+  --ve-choix: linear-gradient(135deg, #eae3ff, #c5d3ff);
+  --ve-jauge: linear-gradient(90deg, #8f6bff, #6fa8ff);
+  --ve-bord-commande: inset 1px 1px 1px -.5px rgb(226 217 255 / .5), inset -1px -1px 1px -.5px rgb(150 170 255 / .3);
+  --ve-pied: rgb(14 8 36 / .82); --ve-embleme: rgb(26 17 64 / .82); --ve-bascule: #7d5cff;
+  --ve-fleche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  --ve-fond: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201600%201000%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x2%3D%221%22%20y2%3D%22.6%22%3E%3Cstop%20stop-color%3D%22%232a1a86%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234a2cc4%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%221%22%20y2%3D%22.6%22%3E%3Cstop%20stop-color%3D%22%231b2f9c%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233156d6%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22c%22%20x2%3D%221%22%20y2%3D%22.6%22%3E%3Cstop%20stop-color%3D%22%23120c3e%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2327208a%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22d%22%20x2%3D%221%22%20y2%3D%22.6%22%3E%3Cstop%20stop-color%3D%22%234a24b0%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236a3fe0%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22e%22%20x2%3D%221%22%20y2%3D%22.6%22%3E%3Cstop%20stop-color%3D%22%233344b4%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235f42c8%22/%3E%3C/linearGradient%3E%3Cfilter%20id%3D%22o%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeDropShadow%20dx%3D%220%22%20dy%3D%22-14%22%20stdDeviation%3D%2226%22%20flood-color%3D%22%2305010f%22%20flood-opacity%3D%22.55%22/%3E%3C/filter%3E%3C/defs%3E%3Crect%20width%3D%221600%22%20height%3D%221000%22%20fill%3D%22%230b0618%22/%3E%3Cpath%20d%3D%22M-100%20620C250%20380%20420%20900%20800%20640S1300%20200%201700%20420V1100H-100Z%22%20fill%3D%22url%28%23a%29%22%20filter%3D%22url%28%23o%29%22/%3E%3Cpath%20d%3D%22M-100%20760C300%20560%20520%201040%20900%20760S1400%20420%201700%20600V1100H-100Z%22%20fill%3D%22url%28%23b%29%22%20filter%3D%22url%28%23o%29%22/%3E%3Cpath%20d%3D%22M-100%20900C260%20760%20620%201080%20980%20880S1450%20640%201700%20780V1100H-100Z%22%20fill%3D%22url%28%23c%29%22%20filter%3D%22url%28%23o%29%22/%3E%3Cpath%20d%3D%22M700-100C620%20160%20980%20220%201080%20420S1500%20560%201700%20300V-100Z%22%20fill%3D%22url%28%23d%29%22%20filter%3D%22url%28%23o%29%22/%3E%3Cpath%20d%3D%22M980-100C940%2080%201180%20140%201280%20280S1560%20330%201700%20160V-100Z%22%20fill%3D%22url%28%23e%29%22%20filter%3D%22url%28%23o%29%22/%3E%3C/svg%3E");
+}
+/* Déclarés comme longueurs : un script qui les lit reçoit des pixels, jamais un « calc( ». */
+@property --t-aide { syntax: "<length>"; inherits: true; initial-value: 13px; }
+@property --t-corps { syntax: "<length>"; inherits: true; initial-value: 16px; }
+@property --t-titre { syntax: "<length>"; inherits: true; initial-value: 21px; }
+@property --t-chiffre { syntax: "<length>"; inherits: true; initial-value: 34px; }
+@property --f2 { syntax: "<length>"; inherits: true; initial-value: 2px; }
+@property --f3 { syntax: "<length>"; inherits: true; initial-value: 3px; }
+@property --f5 { syntax: "<length>"; inherits: true; initial-value: 5px; }
+@property --f8 { syntax: "<length>"; inherits: true; initial-value: 8px; }
+@property --f13 { syntax: "<length>"; inherits: true; initial-value: 13px; }
+@property --f21 { syntax: "<length>"; inherits: true; initial-value: 21px; }
+@property --f34 { syntax: "<length>"; inherits: true; initial-value: 34px; }
+@property --f55 { syntax: "<length>"; inherits: true; initial-value: 55px; }
+@property --f89 { syntax: "<length>"; inherits: true; initial-value: 89px; }
+@property --h-doigt { syntax: "<length>"; inherits: true; initial-value: 44px; }
+@property --h-souris { syntax: "<length>"; inherits: true; initial-value: 34px; }
+@property --h-ligne { syntax: "<length>"; inherits: true; initial-value: 55px; }
+@property --icone-taille { syntax: "<length>"; inherits: true; initial-value: 18px; }

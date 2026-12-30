@@ -1,0 +1,275 @@
+/* Map : barre commune (Voir, Quoi, Projet). Classes .mp- */
+.mp-sous { min-width: 0; }
+/* la rangée garde sa hauteur, le canevas prend le reste de la fenêtre */
+@media (min-width: 1100px) and (min-height: 620px) {
+  body.rb[data-vue="carte"] .rb-vue > .ecran-carte.rb-ecran { display: flex; flex-direction: column; gap: 0; overflow: hidden auto; }
+  body.rb[data-vue="carte"] .ecran-carte > * { flex: none; width: 100%; }
+  body.rb[data-vue="carte"] .ecran-carte > .cap-espace { flex: 1 1 0; height: auto; }
+  .ecran-carte:has(.cap-espace > .trajet) > .mp-tete { padding-inline: var(--f34); box-sizing: border-box; }
+}
+
+/* Activité garde la navigation du QG. Seul le contenu de la toile se déplace. */
+.mp-sous.cap-espace { position: relative; min-height: 0; isolation: isolate; }
+/* La toile défile jusqu’aux bords, les commandes gardent leur retrait. */
+body.rb[data-vue="carte"] .rb-vue:has(.cap-espace > .trajet) { padding-inline: 0; max-width: none; }
+body.rb[data-vue="carte"]:has(.cap-espace, .sq-carte) .rb-tete .rb-perso-ico { display: none; }
+.cap-espace > .cap-decision { position: absolute; inset: 0; min-height: 0; inline-size: 100%; background: var(--fond); z-index: 1; }
+.cap-espace > .cap-decision:has(.cap-direct[hidden]):not(:has(.cap-fiche[open])),
+.cap-espace .cap-direct[hidden] { display: none; }
+.cap-espace .cap-direct { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+.cap-espace > .cap-decision:has(.cap-direct[hidden]) { inset-inline-start: auto; inline-size: min(100%, var(--trajet-volet)); grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.cap-espace .cap-fiche:not(:modal) { position: static; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; min-height: 0; }
+@media (max-width: 1099px) {
+  body.rb[data-vue="carte"]:has(.cap-espace) {
+    box-sizing: border-box; height: 100dvh; display: flex; flex-direction: column;
+    padding-bottom: calc(var(--nav-reserve) + var(--f2));
+  }
+  body.rb[data-vue="carte"]:has(.cap-espace, .sq-carte) .rb-tete { flex: none; }
+  body.rb[data-vue="carte"] .rb-vue:has(.cap-espace) {
+    flex: 1; width: 100%; box-sizing: border-box; min-height: 0; padding-bottom: 0;
+  }
+  .rb .ecran-carte:has(.cap-espace) { display: flex; flex-direction: column; height: 100%; gap: 0; }
+  .ecran-carte > .cap-espace { flex: 1; }
+  .cap-espace > .cap-decision { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+}
+@media (min-width: 1100px) and (max-height: 619px) {
+  .ecran-carte > .cap-espace { height: calc(100dvh - var(--f55) - var(--f55)); }
+}
+/* Les modes se distinguent des actions qui agissent sur le contenu. */
+.mp-tete { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: var(--f5); margin-block-end: var(--f8); }
+body.rb .rb-vue .mp-tete > .ui-segments { flex: 0 1 auto; margin-block-end: 0; }
+.mp-tete .arbre-barre { display: flex; flex: 0 0 auto; align-items: center; gap: var(--f3); margin-inline-start: auto; }
+.mp-tete .arbre-barre > .ui-btn { white-space: nowrap; }
+.mp-tete .cap-situation { margin: 0; }
+.mp-tete .arbre-barre > .ico-nom svg { display: none; }
+.mp-tete > nav > .ui-btn { display: inline-flex; align-items: center; gap: var(--f5); }
+.mp-tete .cap-suivi b:empty { display: none; }
+.mp-tete .cap-suivi b { min-width: var(--f21); padding-inline: var(--f3); box-sizing: border-box; border-radius: var(--r-rond); background: var(--orange); color: var(--fond); font: var(--g-fort) var(--t-aide)/var(--f21) var(--sans); text-align: center; font-variant-numeric: tabular-nums; }
+.mp-tete:has(.cap-suivi[aria-expanded="true"]) .arbre-barre { display: none; }
+@media (max-width: 1099px) {
+  .mp-tete .cap-situation { flex-basis: 100%; }
+  /* Une seule rangée en haut : recherche, vues d’Activité en icônes, menu. La recherche prend toute la place quand on écrit. */
+  /* La place des deux icônes est prise dès la première image : la recherche ne rétrécit pas à l’arrivée des vues. */
+  body.rb[data-vue="carte"] { --nb-onglets: 2; --activite-place: calc(var(--nb-onglets) * (var(--h-controle) + var(--f5))); }
+  body.rb[data-vue="carte"]:has([data-modifier]:not([hidden])) { --nb-onglets: 3; }
+  body.rb[data-vue="carte"] .rb-recherche { margin-inline-end: var(--activite-place); }
+  body.rb[data-vue="carte"] #rb-recherche input { padding-inline-end: var(--f5); text-overflow: ellipsis; }
+  /* Vide, la croix d’effacement invisible garderait sa place et couperait « Chercher ». */
+  body.rb[data-vue="carte"] .rb-recherche input:placeholder-shown::-webkit-search-cancel-button { display: none; }
+  body.rb[data-vue="carte"] .rb-synchro.ko { position: absolute; top: var(--f5); right: var(--f5); margin: 0; }
+  body.rb .rb-vue .mp-tete > nav.ui-barre {
+    position: fixed; z-index: 6; top: var(--f5); right: calc(var(--f13) + var(--h-controle) + var(--f5)); height: var(--h-controle);
+    margin: 0; gap: var(--f5); overflow: visible; mask: none; animation: none;
+  }
+  /* Les icônes en haut du téléphone ont le fond de la recherche, sur toutes les pages : seule l’icône ambre dit où l’on est. */
+  body.rb[data-vue] :is(.rb-tete > .ui-btn, .mp-tete > nav > .ui-btn, .mp-tete .arbre-barre > .ui-btn) {
+    --bouton-fond: var(--s-tete); --bouton-survol: var(--bouton-fond); --bouton-choisi: var(--bouton-fond);
+  }
+  .mp-tete > nav > .ui-btn { position: relative; display: grid; place-items: center; width: var(--h-controle); min-width: var(--h-controle); padding: 0; }
+  .mp-tete > nav > .ui-btn span { display: none; }
+  /* Au-dessus de l’icône, jamais dessus : le chiffre ne doit pas cacher le bouton. */
+  .mp-tete .cap-suivi b { position: absolute; top: calc(-1 * var(--f3)); right: 0; min-width: var(--f13); line-height: var(--i-net); }
+  .mp-tete:not(:has(.arbre-barre > *)) { margin-block-end: 0; }
+  body.rb[data-vue="carte"]:has(.rb-recherche:focus-within) { --activite-place: 0px; }
+  body.rb[data-vue="carte"]:has(.rb-recherche:focus-within) .mp-tete > nav { visibility: hidden; }
+  body.rb[data-vue="carte"]:has(.rb-recherche:focus-within) .rb-tete .rb-menu { display: none; }
+  /* Canevas : l’en-tête est transparent, la toile passe derrière jusqu’en haut de l’écran. */
+  body.rb[data-vue="carte"]:has(.mp-tete .arbre-barre) {
+    --sous-tete: var(--h-tete);
+    /* Projet ouvert : ses actions flottent sous l’en-tête, la toile passe derrière elles aussi. */
+    &:has(.arbre-barre > *) .trajet { --sous-tete: calc(var(--h-tete) + var(--h-controle) + var(--f5)); }
+    & .mp-tete { margin-block-end: 0; }
+    & .mp-tete .arbre-barre { position: fixed; z-index: 3; top: var(--h-tete); right: var(--f13); }
+    &:has(.trajet .fiche:not([hidden])) .mp-tete .arbre-barre { display: none; }
+    & .rb-tete { position: absolute; left: 0; right: 0; }
+    & .rb-vue { padding-top: 0; }
+    & .mp-tete .cap-situation:not(:empty) { position: fixed; z-index: 3; bottom: var(--nav-reserve); left: 0; right: 0; padding: var(--f5) var(--f13); background: var(--fond); }
+    & .trajet .arbre-corps { padding-top: var(--sous-tete); }
+    & .trajet .fiche { padding-top: var(--h-tete); }
+    & .trajet .fiche > div:first-child { top: calc(-1 * var(--f5)); }
+    & .cap-espace :is(.cap-direct, .cap-decision:has(.cap-direct[hidden])) { padding-top: var(--sous-tete); box-sizing: border-box; }
+  }
+}
+@media (max-width: 640px) {
+  .mp-tete .arbre-barre > .ico-nom span { display: none; }
+  .mp-tete .arbre-barre > .ico-nom svg { display: block; }
+  .mp-tete .arbre-barre > .ico-nom { display: grid; place-items: center; width: var(--h-controle); padding: 0; }
+}
+
+@media (max-width: 440px) {
+  body.rb[data-vue="carte"] #rb-recherche:not(:focus-within) input::placeholder { color: transparent; }
+  body.rb[data-vue="carte"] #rb-recherche:not(:focus-within) input { min-width: 0; padding-inline: 0; background-position: center, calc(50% + var(--f5)) calc(50% + var(--f3)); }
+}
+@media (max-width: 370px) {
+  body.rb[data-vue="carte"] { --activite-place: calc(var(--nb-onglets) * var(--h-controle)); }
+  body.rb[data-vue="carte"] .rb-tete { padding-inline: var(--f3); }
+  body.rb[data-vue="carte"] .rb-vue .mp-tete > nav.ui-barre { gap: 0; right: calc(var(--f3) + var(--h-controle)); }
+}
+
+.mp-tete [data-modifier][aria-pressed="true"] { background: var(--lavande); color: var(--fond); }
+body.rb dialog.mp-tri {
+  width: min(calc(100% - var(--f34)), var(--trajet-volet)); max-height: 86dvh;
+  box-sizing: border-box; padding: var(--f13); margin: auto;
+  color: var(--texte); background: var(--fond2);
+  border: var(--e-fin) solid var(--trait); border-radius: var(--r-panneau);
+}
+.mp-tri[open], .mp-tri label { display: grid; gap: var(--f8); }
+.mp-tri header {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--f8);
+}
+.mp-tri h2 { margin: 0 auto 0 0; font-size: var(--t-titre); overflow-wrap: anywhere; }
+.mp-tri :is(input:not(.ui-bascule),select) { width: 100%; min-width: 0; box-sizing: border-box; color: var(--texte); background: var(--fond2); font: inherit; min-height: var(--h-doigt); }
+.mp-tri::backdrop { background: var(--fond); opacity: var(--o-discret); }
+.trajet .atlas .ui-btn[data-app] { text-decoration: none; }
+.trajet .atlas [data-app] small { color: var(--pale); margin-left: auto; }
+body.rb .mp-tri:not(.ui-actions-menu) > .ui-btn { background: var(--s-releve); font-size: var(--t-corps); min-height: var(--h-doigt); }
+.trajet .atlas [data-grand] .embleme { width: var(--f55); height: var(--f55); }
+:is(.trajet .atlas, .mp-contenu) .embleme :is(svg,img) { width: 100%; height: 100%; border-radius: inherit; }
+:is(.trajet .atlas, .mp-contenu) .embleme svg { padding: var(--f5); box-sizing: border-box; fill: none; stroke: currentColor; stroke-width: var(--icone-trait); stroke-linecap: var(--icone-bout); stroke-linejoin: var(--icone-bout); }
+.trajet .arbre-corps .atlas .ui-btn.mp-case[data-atlas] {
+  flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; min-height: 0; gap: var(--f3); padding: var(--f3); text-align: center;
+}
+.trajet .atlas .mp-editable { cursor: grab; user-select: none; -webkit-touch-callout: none; }
+.trajet .atlas .mp-editable * { pointer-events: none; }
+.trajet .atlas .mp-nom, .mp-contenu .mp-nom { max-width: 100%; font-size: var(--t-aide); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.trajet .atlas .mp-mini {
+  display: grid; gap: var(--f3); grid-template-columns: repeat(2, var(--f21)); grid-auto-rows: var(--f21);
+}
+.trajet .atlas .mp-mini > [data-projet] { display: grid; }
+.trajet .atlas .mp-mini .embleme { width: var(--f21); height: var(--f21); }
+.trajet .atlas .mp-glisse { z-index: 3; opacity: var(--o-discret); cursor: grabbing; }
+.trajet .atlas .mp-aimant {
+  position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; box-sizing: border-box;
+  display: grid; place-items: center; color: var(--lavande); border-radius: var(--r-controle);
+  border: var(--e-fort) dashed currentColor; font-size: var(--t-aide);
+}
+.trajet .atlas .mp-aimant[hidden] { display: none; }
+.trajet .atlas .mp-aimant:not(:empty) { z-index: 4; background: var(--fond2); border-style: solid; color: var(--vert); }
+.trajet .atlas .mp-case { user-select: none; -webkit-touch-callout: none; }
+.trajet .mp-prise { outline: var(--e-fort) solid var(--lavande); }
+.mp-contenu {
+  display: grid;
+  gap: var(--f8);
+}
+.mp-contenu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.trajet .arbre-corps .carte-monde.atlas .ui-btn.atlas-projet:is(.mp-case,.projet-icone), .mp-contenu .ui-btn {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--f5);
+  padding: var(--f3); min-width: 0; background: transparent; border-color: transparent; text-decoration: none;
+}
+.trajet .projet-icone .embleme, .mp-contenu .embleme, .trajet .atlas .mp-mini {
+  display: inline-grid; place-items: center; flex: none; width: var(--f55); height: var(--f55);
+  border-radius: 50%; background-color: var(--s-releve); color: var(--lavande);
+  font: var(--g-fort) var(--t-titre)/var(--i-net) var(--sans);
+}
+.projet-icone[data-fenetre][aria-expanded="true"] > .embleme {
+  outline: var(--e-fort) solid var(--lavande);
+  outline-offset: var(--f2);
+}
+.trajet .atlas .mp-mini { place-content: center; border-radius: var(--r-panneau); }
+:is(.trajet .atlas, .mp-dossier) .projet-icone[data-grand] .embleme { width: calc(var(--f55) + var(--f13)); height: calc(var(--f55) + var(--f13)); }
+
+/* Accueil : l'heure et l'activité suivent la toile, les favoris restent sous le pouce. */
+.trajet .atlas .mp-jour {
+  display: flex; align-items: center; gap: var(--f21); padding: var(--f13);
+  box-sizing: border-box; color: var(--texte);
+}
+.mp-jour time { display: block; font-size: calc(var(--t-chiffre) + var(--t-titre)); font-variant-numeric: tabular-nums; line-height: var(--i-net); }
+.mp-jour time + span { display: block; margin-top: var(--f5); }
+.mp-jour time + span::first-letter { text-transform: uppercase; }
+.trajet .arbre-corps .atlas .mp-jour .ui-btn.mp-direct {
+  position: static; display: grid; gap: var(--f3); padding: var(--f13) var(--f21);
+  min-width: 0; width: auto; background: var(--s-releve); border-radius: var(--r-panneau);
+}
+.mp-suite { font-size: var(--t-aide); color: var(--pale); }
+.trajet .atlas [data-atlas=":applis"] .embleme { background: var(--lavande); color: var(--fond); }
+.trajet .atlas [data-atlas=":applis"] .embleme svg { padding: var(--f8); }
+body.rb dialog.mp-tiroir {
+  width: min(100%, 46rem); height: 80dvh; grid-template-rows: auto minmax(0, 1fr);
+  border-radius: var(--f34); padding: 0 var(--f21) var(--f13); overflow: hidden;
+}
+.rb dialog.mp-tiroir:not([open])::backdrop { opacity: 0; }
+.rb dialog.mp-tiroir-glisse[open], .rb dialog.mp-tiroir-glisse[open]::backdrop {
+  opacity: 0; animation: none; transition: none;
+}
+.mp-tiroir header { padding-top: var(--f21); }
+.mp-tiroir input[type="search"] { border-radius: var(--r-rond); border: var(--e-fin) solid var(--trait); background: var(--s-releve); padding-inline: var(--f13); }
+.mp-catalogue { min-width: 0; overflow: auto; overscroll-behavior: contain; }
+.mp-catalogue > .mp-contenu + section { margin-top: var(--f13); border-top: var(--e-fin) solid var(--trait); }
+.mp-catalogue h3 { margin: var(--f8) 0; font-size: var(--t-corps); }
+.mp-catalogue .mp-contenu { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--f89)), 1fr)); }
+.mp-catalogue .embleme { max-width: 100%; }
+.mp-contenu .ui-btn .avance-etat { display: none; }
+.mp-contenu .ui-btn { position: relative; color: var(--texte); }
+.trajet .atlas .mp-case .mp-nom, .mp-contenu .mp-nom {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  white-space: normal; overflow-wrap: normal; flex: none; line-height: var(--i-titre); text-align: center;
+}
+.trajet .arbre-corps .carte-monde.atlas .ui-btn.atlas-projet.mp-case { justify-content: flex-start; padding-inline: 0; }
+@media (max-width: 820px) {
+  .trajet .mp-jour { justify-content: space-between; }
+  body.rb dialog.mp-tri { margin: auto auto var(--f8); }
+  body.rb dialog.mp-tiroir { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-inline: var(--f13); }
+  .mp-tiroir header { padding-top: var(--f13); }
+  .mp-catalogue .mp-contenu { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+body.rb .mp-contenu .ui-btn.projet-icone { min-height: calc(var(--f89) + var(--f13)); height: auto; justify-content: flex-start; padding-inline: 0; }
+body.rb .mp-catalogue .ui-btn.projet-icone { min-height: var(--f89); }
+body.rb .trajet .mp-tri .mp-contenu .ui-btn.projet-icone:not(:hover) { background: transparent; box-shadow: none; }
+.mp-contenu .embleme { position: relative; overflow: visible; }
+.mp-contenu .mp-badge {
+  position: absolute; bottom: 0; background: var(--lavande); color: var(--fond);
+  border-radius: var(--r-rond); padding: var(--f2) var(--f5);
+  font: var(--g-fort) var(--t-aide)/var(--i-net) var(--sans);
+}
+
+.trajet .atlas .mp-case[aria-pressed="true"] > .embleme {
+  outline: var(--e-fort) solid var(--lavande); outline-offset: var(--f3);
+}
+.trajet .atlas .mp-case[aria-pressed="true"]::after, .trajet .atlas .mp-case[data-lot]::after {
+  content: attr(data-ordre); position: absolute; top: 0; right: var(--f5);
+  display: grid; place-items: center; min-width: var(--f21); height: var(--f21);
+  border-radius: var(--r-rond); background: var(--lavande); color: var(--fond);
+  font-size: var(--t-aide); font-weight: var(--g-fort);
+}
+.trajet .atlas .mp-case[data-lot]::after { content: attr(data-lot); }
+.trajet .carte-monde .mp-dossier {
+  position: absolute; top: 0; left: 0; z-index: 2; display: grid; gap: var(--f13);
+  width: min(calc(100dvw - var(--f34)), var(--trajet-volet)); box-sizing: border-box;
+  padding: var(--f13); border-radius: var(--f34); border: var(--e-fin) solid var(--trait);
+  background: var(--fond2); color: var(--texte);
+}
+.trajet .arbre-corps .carte-monde.atlas .mp-dossier .ui-btn { position: static; }
+.trajet .arbre-corps .atlas .mp-dossier .ui-btn.projet-icone {
+  display: flex; width: 100%; justify-content: flex-start; padding: var(--f3) 0;
+}
+.mp-dossier header { flex: none; flex-wrap: nowrap; }
+.mp-dossier h2 { min-width: 0; margin-right: 0; }
+.mp-dossier header .ui-btn:last-child { margin-left: auto; }
+.mp-dossier header .ui-btn { flex: none; }
+.mp-dossier .mp-contenu {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--f89)), 1fr));
+}
+.mp-dossier .projet-icone .embleme { max-width: 100%; overflow: hidden; }
+.trajet .atlas .mp-dossier .mp-nom { white-space: normal; overflow-wrap: anywhere; }
+.trajet .atlas .mp-mini .embleme svg { padding: var(--f2); }
+.trajet .atlas .mp-mini { box-shadow: inset 0 0 0 var(--e-fin) var(--trait-fort); }
+
+.trajet :is(.mp-tiroir, .mp-dossier) .projet-icone { cursor: grab; user-select: none; -webkit-touch-callout: none; }
+.trajet .atlas .mp-fantome { pointer-events: none; }
+
+body.rb dialog.mp-contextuel {
+  position: fixed;
+  inset: var(--menu-y, 0) auto auto var(--menu-x, 0);
+  margin: 0;
+  width: min(calc(100dvw - 2 * var(--f8)), calc(2 * var(--f89) + var(--f55)));
+}
+body.rb dialog.mp-menu-app { width: min(calc(100dvw - 2 * var(--f8)), calc(3 * var(--f89))); }
+.mp-contextuel::backdrop { background: transparent; }
+
+.mp-fiche-contenu, .mp-rameaux { display: grid; gap: var(--f8); min-width: 0; }
+.mp-rameaux:is([data-genre="carte"], [data-genre="pole"]) { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--f89) + var(--f55))), 1fr)); }
+.mp-fiche .mp-fiche-contenu > .ui-choix { display: flex; padding-inline: 0; }
+.mp-fiche .ui-outils { flex-wrap: wrap; }
+body.rb .trajet .mp-fiche .ui-btn.rameau { border-radius: var(--r-panneau); }

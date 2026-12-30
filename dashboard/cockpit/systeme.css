@@ -1,0 +1,422 @@
+/* Composants communs du QG. Valeurs : jetons.css. Règles : DESIGN.md. */
+
+/* Textes des vues ramenés aux quatre tailles */
+  body.rb[data-vue] .rb-vue :is(.sa-reperes span, .sa-combat time, .sa-fin, .sa-quand, .sa-f-pts, .sa-pas-val em, .cap-carte-raison, .cap-plus, .cap-champ label, .cap-direct p, .cap-fiche-tete p, .cap-ident, .cap-direction span, .rb-quand, .mod-global, .qg-ctxl, .qg-ctx, .qgm-statut, .cg-periode, .cg-reset, .cp-leg span, .rb-pan-tete span, .rb-conso-lib span, .rb-conso-lib b, .jr-dc small, .cg-age, .cg-fenetre time, .cg-graph-titre, .cg-quota-lecture, .mo-suite-t, .rb-pied, .po-pu-nom, .po-pu-sep, .po-pu-val, .rb-detail summary) { font-size: var(--t-aide); line-height: var(--i-corps); letter-spacing: 0; text-transform: none; }
+  body.rb[data-vue] .rb-vue :is(.cap-direction p, .cap-direct h3, .cap-b-fiche p, .qg-vide, .qgm-titre, .tc-nom) { font-size: var(--t-corps); line-height: var(--i-corps); }
+  body.rb[data-vue] .rb-vue :is(.sa-pas-val b, .sa-niveau, .cg-fenetre b) { font-size: var(--t-titre); line-height: var(--i-titre); font-variant-numeric: tabular-nums; }
+  body.rb[data-vue] .rb-vue :is(.sa-score b) { font-size: var(--t-chiffre); line-height: var(--i-serre); font-variant-numeric: tabular-nums; }
+
+/* Composants communs. Les vues gardent leurs classes ; leur dessin vient d'ici. */
+  /* Bouton : ajouter ui-btn à l'élément, rien d'autre. Sa place (marge, largeur) reste dans la vue.
+     Variantes : fort (fond ambre), danger, argent, calme (texte secondaire), icone (carré).
+     aria-pressed="true", .bascule ouverte, .on ou .actif = choisi ; .arme = second appui attendu. */
+  .rb :where(button, .ui-btn) { border-radius: var(--bouton-arrondi); }
+  /* Une action se voit : elle a un fond. Naviguer, choisir dans un groupe, une icône seule ou un geste discret
+     restent sans fond, sauf dans une rangée d'actions, où tout se touche pareil. */
+  .rb :is(.calme, .icone, .bascule, .rb-nav, .cap-rang, [data-atlas], .rameau, .carte-noeud):not(:is(.cap-actions, .fiche-actions, .sa-act, .rb-reco-act) > *),
+  .rb :is(.ui-barre, .ui-options, [role="tablist"], [role="menu"]) > *, :where(body.rb) :where(button:not([class])) {
+    --bouton-fond: transparent; --bouton-survol: var(--s-creux);
+  }
+  .rb .ui-btn {
+    min-height: var(--h-controle); padding: var(--f5) var(--f8);
+    border: var(--bouton-trait) solid var(--trait); border-radius: var(--bouton-arrondi);
+    background: var(--bouton-fond); color: var(--texte); font: var(--bouton-police);
+    letter-spacing: 0; text-transform: none; text-decoration: none; cursor: pointer;
+    overflow-wrap: break-word; /* un mot de bouton ne se coupe pas */
+  }
+  a.ui-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .rb .ui-btn.icone { display: inline-grid; place-items: center; width: var(--h-controle); padding: 0; }
+  .rb .ui-btn:hover:not(:disabled) {
+    background: var(--bouton-survol);
+  }
+  .rb .ui-btn.calme { color: var(--pale); }
+  .rb .ui-btn.calme:hover:not(:disabled) { color: var(--texte); }
+  .rb .ui-btn:is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), .bascule[aria-expanded="true"], .on, .actif) {
+    background: var(--bouton-choisi);
+  }
+  .rb .ui-btn:is(.rb-nav[aria-current="page"], .bascule[aria-expanded="true"]) { color: var(--orange); }
+  .rb .ui-btn.argent { color: var(--c-attention); }
+  .rb :is(.ui-btn.danger, .ui-btn.arme) {
+    color: var(--c-panne);
+  }
+  .rb .ui-btn.fort {
+    background: var(--bouton-principal); color: var(--sur-orange); font-weight: var(--g-fort);
+  }
+  .rb .ui-btn.fort:hover:not(:disabled) {
+    background: var(--bouton-principal); filter: brightness(1.08);
+  }
+  .rb .ui-btn:disabled { opacity: var(--o-discret); cursor: default; }
+
+  /* Gestes sur un objet (épingler, retirer du haut) : ui-objet sur l'enveloppe, ui-gestes à côté du bouton principal.
+     Deux icônes au plus, montrées quand l'objet est ouvert, survolé ou au clavier. Leur place reste libre. */
+  .ui-objet { position: relative; --gestes: 0; --gestes-clic: none; }
+  .ui-objet:is(:has(> [aria-expanded="true"]), :has(:focus-visible)) { --gestes: 1; --gestes-clic: auto; }
+  @media (hover: hover) { .ui-objet:hover { --gestes: 1; --gestes-clic: auto; } }
+  .rb .ui-gestes { position: absolute; inset: calc(var(--f13) + (var(--f34) - var(--h-controle)) / 2) var(--f5) auto auto; display: flex; }
+  .rb .ui-gestes > .ui-btn { opacity: var(--gestes); pointer-events: var(--gestes-clic); }
+  .rb .ui-gestes > .ui-btn.on { color: var(--orange); }
+  /* Autres actions de l'objet : une seule rangée sous son contenu, serrée à gauche. Libellé court pour l'action
+     principale, icône seule pour le reste. */
+  .rb .ui-outils { display: flex; align-items: center; justify-content: flex-start; gap: var(--f5); min-width: 0; }
+  .rb .ui-outils > .ui-btn { flex: none; white-space: nowrap; }
+  .rb .ui-outils > .ui-btn.icone { flex-shrink: 1; min-width: 0; }
+  .rb .ui-outils > .ui-btn:not(.icone) { display: inline-flex; align-items: center; gap: var(--f5); }
+
+  /* Écouter : posé par ecouter.js. Avec des actions, une icône au bout de leur rangée ; sinon un bouton nommé au-dessus du texte,
+     serré à gauche, même largeur en lecture et en pause. */
+  .rb .ui-ecouter:not(.icone) { display: flex; flex: none; white-space: nowrap; align-items: center; justify-content: center; justify-self: start; align-self: flex-start; grid-column: 1 / -1; gap: var(--f8); inline-size: fit-content; min-inline-size: calc(var(--f55) * 2); margin-block: var(--f8); }
+  .rb .ui-ecouter.icone > span { display: none; }
+  .rb .ui-ecouter.icone.on { color: var(--orange); }
+  .rb .ui-ecouter[aria-busy="true"] { opacity: var(--o-discret); }
+  .rb .ui-ecouter svg { inline-size: var(--icone-taille); block-size: var(--icone-taille); flex: none; fill: none; stroke: currentColor; stroke-width: var(--icone-trait); stroke-linecap: var(--icone-bout); stroke-linejoin: var(--icone-bout); }
+  @media (max-width: 1099px) { .rb .ui-ecouter { min-block-size: var(--h-doigt); } }
+  /* La barre de lecture : l'avancement en haut, les gestes dessous. */
+  .rb .ui-lecture { display: flex; align-items: center; margin-block-end: var(--f8); padding: var(--f3) var(--f8); border: var(--e-fin) solid var(--trait2); border-radius: var(--r-panneau); background: var(--carte); color: var(--texte); }
+  .rb .ui-lecture[hidden] { display: none; }
+  .rb .ui-lecture > .ui-btn { flex: none; }
+  /* Texte quitté : la barre flotte au-dessus des onglets, et la page garde sa fin lisible dessous. */
+  body.rb > .ui-lecture { position: fixed; inset: auto var(--f13) calc(var(--f55) + var(--f21) + env(safe-area-inset-bottom)); z-index: 9; max-inline-size: 34rem; margin: 0 auto; background: var(--fond2); }
+  body.rb.rb:not([data-vue="carte"]):has(> .ui-lecture:not([hidden])) .rb-vue { padding-block-end: var(--f89) !important; }
+  @media (min-width: 1100px) { body.rb > .ui-lecture { inset: auto var(--f21) var(--f21) calc(var(--bu-l) + var(--f21)); } }
+  /* Dans une fenêtre modale : au pied, toujours en vue. */
+  .rb dialog > .ui-lecture { position: sticky; inset-block-end: 0; z-index: 9; margin: var(--f8); background: var(--fond2); }
+  .rb .ui-lecture > span { display: none; }
+  .rb .ui-lecture > span:not(:empty) { display: block; flex: 1; padding: var(--f8); font-size: var(--t-aide); }
+  .rb .ui-lecture[data-dit] > :not(span) { display: none; }
+  .rb .ui-lecture > [aria-busy="true"] { opacity: var(--o-discret); }
+  .rb .ui-lecture > input { flex: 1; appearance: none; min-inline-size: 0; block-size: var(--f34); margin: 0 var(--f8); background: linear-gradient(to right, var(--orange) var(--lu, 0%), var(--trait-fort) 0) center / 100% var(--f3) no-repeat; cursor: pointer; }
+  .rb .ui-lecture > input::-webkit-slider-thumb { appearance: none; inline-size: var(--f13); block-size: var(--f13); border-radius: 50%; background: var(--orange); }
+  body.rb.rb .ui-lecture > select { flex: none; inline-size: auto; min-block-size: var(--h-controle); padding: 0 var(--f8); border: 0; background: none; color: var(--pale); font-size: var(--t-aide); font-variant-numeric: tabular-nums; }
+  body.rb.rb .ui-lecture > select::picker-icon { display: none; }
+
+  /* Dessin des pictogrammes filaires. Les logos et les graphes ont leur propre SVG. */
+  .rb :where(.ui-icone, :is(button, a, summary) svg[viewBox="0 0 24 24"][aria-hidden="true"]:not(.sa-creeper)) {
+    width: var(--icone-taille); height: var(--icone-taille); flex: none; fill: none;
+    stroke: currentColor; stroke-width: var(--icone-trait); stroke-linecap: var(--icone-bout); stroke-linejoin: var(--icone-bout);
+  }
+  body.rb :is(.rb-vue, dialog, [role="dialog"]) select { min-height: var(--h-controle); padding: 0 var(--f8); border: var(--e-fin) solid var(--trait); border-radius: var(--r-controle); background: var(--s-creux); color: var(--texte); color-scheme: var(--ambiance); font: var(--g-normal) var(--t-aide)/var(--i-corps) var(--sans); }
+  /* Titre de page : lu par les lecteurs d'écran, jamais répété à l'écran (la navigation l'indique déjà). */
+  .ui-lu { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Sous-menu : ui-barre sur le conteneur, ui-btn dans les choix, aria-pressed ou aria-current sur l'actif.
+     Une seule rangée, qui défile en elle-même si elle dépasse ; .part = choix de même largeur. */
+  body.rb .rb-vue .ui-barre { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--f5); min-width: 0; margin: 0 0 var(--f8); padding: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  /* Un bord s'estompe quand il reste des choix de ce côté ; sans débordement, rien ne change. */
+  @supports (animation-timeline: scroll()) {
+    body.rb .rb-vue .ui-barre { mask-image: linear-gradient(to right, transparent, var(--texte) var(--bord-g), var(--texte) calc(100% - var(--bord-d)), transparent); animation: ui-bords linear both; animation-timeline: scroll(self inline); }
+  }
+  body.rb .rb-vue .ui-barre::-webkit-scrollbar { display: none; }
+  body.rb .rb-vue .ui-barre > * { flex: none; white-space: nowrap; }
+  body.rb .rb-vue .ui-barre.part > * { flex: 1 0 auto; text-align: center; }
+  body.rb .rb-vue .ui-barre .ui-btn:focus-visible { outline-offset: calc(-1 * var(--e-fort)); }
+  /* Les choix d'une même vue se lisent comme un seul contrôle. */
+  body.rb .rb-vue .ui-barre.ui-segments { gap: var(--f2); }
+  .rb .ui-segments > .ui-btn:is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"], .bascule[aria-expanded="true"]) {
+    color: var(--orange);
+  }
+  .rb :is(.ui-btn, summary) { user-select: none; }
+
+  /* Les actions secondaires quittent la barre quand elle manque de place. */
+  .rb .ui-options:popover-open { display: grid; }
+  .rb .ui-options { gap: var(--f2); position: fixed;
+    inset: auto var(--f13) auto auto; margin: 0; padding: var(--f5);
+    max-inline-size: calc(100vw - 2 * var(--f13)); min-inline-size: min(12rem, 90vw);
+    border: var(--e-fin) solid var(--trait2); border-radius: var(--r-panneau);
+    color: var(--texte); background: var(--pan); box-shadow: 0 var(--f8) var(--f34) var(--voile);
+    overflow-y: auto; overscroll-behavior: contain; }
+  .rb .rb-perso-panneau:popover-open { display: block; }
+  .rb .rb-perso-panneau {
+    inset-block-start: calc(var(--perso-haut) + var(--f5));
+    inline-size: min(375px, calc(100vw - 2 * var(--f13)));
+    max-block-size: calc(100dvh - var(--perso-haut) - var(--f5) - var(--f13) - env(safe-area-inset-bottom));
+    padding: var(--f13);
+  }
+  .rb .rb-menu-panneau { inset-block-start: calc((var(--h-tete) + var(--h-controle)) / 2 + var(--f5)); inline-size: 15rem; }
+  .rb-perso-panneau h2 { margin: 0 0 var(--f5); font: var(--g-fort) var(--t-corps)/var(--i-titre) var(--sans); }
+  .rb-perso-panneau :is(.rb-note) { margin: 0; }
+  .rb-perso-panneau .rb-note:empty { display: none; }
+  .rb .rb-perso-panneau .rb-perso-ligne { border: 0; padding: var(--f2) 0; }
+  @media (min-width: 1100px) {
+    .rb .rb-perso-panneau { inset-inline: calc(var(--bu-l) + var(--f8)) auto; }
+  }
+
+  body.rb .rb-vue :is(.cap-carte, .cap-volet) { border-radius: var(--r-controle); }
+  body.rb .rb-vue :is(.cap-carte[aria-current], .cap-volet[aria-current]) { background: var(--c-choisi); color: var(--texte); border-color: transparent; }
+  /* Section qui se replie : un seul chevron, partout. Un résumé en grille ou avec sa propre icône garde son dessin. */
+  body.rb .rb-vue summary { list-style: none; cursor: pointer; }
+  body.rb .rb-vue summary::-webkit-details-marker { display: none; }
+  body.rb .rb-vue summary:not(:has(svg), .rb-cat > *, .mo-m > *, .dd-t > *) { display: flex; align-items: center; justify-content: space-between; gap: var(--f8); min-height: var(--h-controle); }
+  body.rb .rb-vue summary:not(:has(svg), .rb-cat > *, .mo-m > *, .dd-t > *)::before { display: none; }
+  body.rb .rb-vue summary:not(:has(svg), .rb-cat > *, .mo-m > *, .dd-t > *)::after, body.rb .rb-vue .bl-nom[aria-expanded]::after { content: ""; flex: none; width: 6px; height: 6px; margin: 0 var(--f5); border: solid var(--pale); border-width: 0 var(--e-fleche) var(--e-fleche) 0; transform: rotate(-45deg); }
+  body.rb .rb-vue details[open] > summary:not(:has(svg), .rb-cat > *, .mo-m > *, .dd-t > *)::after, body.rb .rb-vue .bl-nom[aria-expanded="true"]::after { transform: rotate(45deg); }
+  /* État : vert sain, jaune à surveiller, rouge en panne */
+  body.rb .rb-vue .rb-pt.ok { background: var(--c-ok); }
+  body.rb .rb-vue .rb-pt.warn { background: var(--c-attention); }
+  body.rb .rb-vue .rb-pt.ko { background: var(--c-panne); }
+  .rb-vue * { scrollbar-width: thin; scrollbar-color: var(--trait2) transparent; }
+/* Nœud : losange à décider, anneau au travail, carré fait, trait refusé. */
+.signal-noeud { position: relative; flex: none; display: inline-block; inline-size: var(--f8); block-size: var(--f8); border: var(--e-fin) solid var(--pale); border-radius: 50%; }
+.signal-noeud[data-ton=decider] { background: var(--orange); border-color: var(--orange); border-radius: 0; transform: rotate(45deg); }
+.signal-noeud[data-ton=travaille] { border: var(--e-fort) solid var(--vert); }
+.signal-noeud[data-ton=fait] { border-radius: 0; background: var(--vert); border-color: var(--vert); }
+.signal-noeud[data-ton=refuse] { border-radius: 0; block-size: var(--f3); background: var(--rouge); border-color: var(--rouge); }
+.signal-noeud[data-ton=bloque] { border-color: var(--rouge); }
+/* Chronologie proportionnelle, avec liste opérable des passages par heure. */
+.signal-chrono { position: relative; flex: none; min-width: 0; padding: var(--f13); border: var(--e-fin) solid var(--trait); border-radius: var(--r-panneau); background: var(--pan); font: var(--g-moyen) var(--t-aide)/var(--i-corps) var(--sans); }
+.signal-moment { display: flex; justify-content: space-between; gap: var(--f8); }
+.signal-moment span, .signal-graduation, .signal-aucun { color: var(--pale); }
+.signal-axe { position: relative; height: var(--f21); margin: var(--f8) var(--f21) 0; }
+.signal-graduation { position: absolute; inset-inline-start: var(--x); transform: translateX(-50%); white-space: nowrap; }
+.signal-rail { position: relative; height: var(--f21); margin: 0 var(--f21); border-block-start: var(--e-fin) solid var(--pale); }
+.signal-instant, .signal-maintenant { position: absolute; inset-inline-start: var(--x); pointer-events: none; }
+.signal-instant { inset-block-start: 0; height: var(--f8); border-inline-start: var(--e-fin) solid var(--pale); }
+.signal-instant[data-ton=bloque] { height: var(--f13); border-color: var(--rouge); }
+.signal-instant[data-ton=fait] { border-color: var(--vert); }
+.signal-maintenant { inset-block-start: calc(-1 * var(--f5)); height: var(--f21); border-inline-start: var(--e-fort) solid var(--orange); }
+.signal-passages { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--f5) var(--f8); max-block-size: calc(var(--f55) * 2); overflow-y: auto; }
+.signal-lot, .signal-suites { min-width: 0; }
+.signal-lot[open], .signal-suites[open] { flex-basis: 100%; }
+.signal-lot summary, .signal-suites summary, .signal-passage { min-height: var(--h-controle); padding: var(--f5) var(--f8); cursor: pointer; }
+.signal-lot[data-ton=bloque] summary { color: var(--rouge); }
+.signal-passage { display: flex; gap: var(--f8); align-items: center; text-align: start; color: var(--texte); background: none; border: 0; overflow-wrap: anywhere; font: inherit; }
+.signal-etat { color: var(--pale); }
+.signal-passage:hover, .signal-lot summary:hover, .signal-suites summary:hover { background: var(--s-creux); }
+.signal-suites { max-block-size: var(--f55); overflow-y: auto; }
+
+@property --bord-g { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --bord-d { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes ui-bords { 0% { --bord-g: 0px; --bord-d: 34px; } 15% { --bord-g: 34px; } 85% { --bord-d: 34px; } 100% { --bord-g: 34px; --bord-d: 0px; } }
+/* Stations du canevas : axe, bifurcation, action et passage. */
+@media(prefers-reduced-motion:no-preference){
+  @keyframes trajet-vie { to { color:var(--vert); } }
+}
+/* Recherche au-dessus d'une vue déjà modale : même feuille et mêmes lignes que le QG. */
+dialog.ui-recherche:not([open]) { display: none; }
+dialog.ui-recherche {
+  width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; margin: 0;
+  border: none; background: transparent; font: var(--t-corps)/var(--i-corps) var(--sans);
+}
+.ui-recherche::backdrop { background: transparent; }
+.ui-recherche .rb-fiche-boite {
+  display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(100% - var(--f21));
+  padding-bottom: max(var(--f13), env(safe-area-inset-bottom));
+}
+.ui-recherche .rb-fiche-tete { padding-right: var(--h-controle); margin-bottom: var(--f3); color: var(--pale); }
+.ui-recherche .rb-fiche-nom { min-height: auto; }
+.ui-recherche .rb-recherche { position: relative; flex: none; max-width: none; }
+.ui-recherche .rb-cr-t { margin-top: var(--f5); line-height: var(--i-corps); }
+.ui-trouvailles { overflow-y: auto; overscroll-behavior: contain; max-height: calc(6 * var(--h-ligne)); }
+.ui-trouvailles .rb-cr-l {
+  grid-template-columns: minmax(var(--f34), max-content) minmax(0, 1fr) auto;
+  min-height: var(--h-ligne); padding-block: var(--f8); font: inherit; cursor: pointer; overflow-wrap: anywhere;
+}
+.ui-trouvailles .rb-cr-l b { color: var(--orange); font-variant-numeric: tabular-nums; }
+/* Base des contrôles simples, même montés hors de la vue principale. */
+:where(body.rb) :where(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="password"]), textarea, select) {
+  box-sizing: border-box; min-height: var(--h-controle); padding: var(--f5) var(--f8);
+  color: var(--texte); font: var(--g-normal) var(--t-corps)/var(--i-titre) var(--sans); color-scheme: var(--ambiance);
+  background: var(--s-creux); border: var(--e-fin) solid var(--trait); border-radius: var(--r-controle);
+}
+/* Toute liste de choix s'ouvre dans le menu de l'app, jamais dans celui du téléphone. Le <select> reste la source.
+   shortcut: Chrome et Edge 135+ seulement, les autres navigateurs gardent leur menu ; à revoir quand Safari le saura. */
+@supports (appearance: base-select) {
+  body.rb select:not([multiple]), body.rb select::picker(select) { appearance: base-select; }
+  body.rb select:not([multiple]) {
+    display: inline-block; position: relative; align-content: center; max-width: 100%; padding-right: var(--f34);
+    overflow: hidden; white-space: nowrap; cursor: pointer;
+  }
+  /* Toucher à côté ferme le menu, sans actionner ce qui est dessous. */
+  body.rb:has(select:open) { pointer-events: none; }
+  body.rb select:open, body.rb select::picker(select) { pointer-events: auto; }
+  /* Dessiné en dégradés : une image ne suivrait pas la couleur des jetons. Le chevron porte un fondu : une valeur trop longue s'efface avant lui. */
+  body.rb select::picker-icon {
+    content: ""; position: absolute; inset: 0 0 0 auto; width: var(--f34); rotate: none;
+    background: linear-gradient(45deg, transparent calc(50% - .9px), var(--pale) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .9px)) calc(50% - 1.9px) 50% / 4.5px 4.5px no-repeat,
+      linear-gradient(135deg, transparent calc(50% - .9px), var(--pale) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .9px)) calc(50% + 1.9px) 50% / 4.5px 4.5px no-repeat,
+      linear-gradient(to right, transparent, color-mix(in srgb, var(--texte) 5.5%, var(--pan)) var(--f8));
+  }
+  body.rb select::picker(select) {
+    box-sizing: border-box; min-width: anchor-size(width); max-width: calc(100vw - 2 * var(--f13)); max-height: min(60vh, 440px);
+    margin-block: var(--f5); padding: var(--f5); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    color: var(--texte); background: var(--pan); border: var(--e-fin) solid var(--trait2); border-radius: var(--r-panneau);
+  }
+  body.rb select option {
+    display: flex; align-items: center; gap: var(--f13); min-height: var(--h-doigt); padding: var(--f5) var(--f8); border-radius: var(--r-controle);
+    color: var(--texte); font: var(--g-normal) var(--t-corps)/var(--i-corps) var(--sans); white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+  }
+  body.rb select optgroup { padding: 0; color: var(--pale); font: var(--g-moyen) var(--t-aide)/var(--i-corps) var(--sans); }
+  body.rb select optgroup::before { padding: var(--f8) var(--f8) var(--f5); }
+  body.rb select option:is(:hover, :focus-visible) { background: var(--s-creux); outline: none; }
+  body.rb select option:focus-visible { box-shadow: inset 0 0 0 var(--e-fin) var(--trait-fort); }
+  body.rb select option:checked { color: var(--orange); background: var(--c-choisi); }
+  body.rb select option::checkmark { order: 1; margin-left: auto; color: var(--orange); }
+  body.rb select option:disabled { color: var(--pale); opacity: var(--o-discret); cursor: not-allowed; }
+}
+:where(body.rb) :where(button:not([class]), [role="menuitem"]:not([class])) {
+  min-height: var(--h-controle); border-radius: var(--bouton-arrondi); border: var(--bouton-trait) solid var(--trait);
+  padding: var(--f5) var(--f8); background: var(--bouton-fond); color: var(--texte); font: var(--bouton-police);
+}
+:where(body.rb) :where([role="menu"], [role="listbox"], dialog) {
+  color: var(--texte); background: var(--pan); border: var(--e-fin) solid var(--trait); border-radius: var(--r-panneau);
+}
+/* Toute recherche, y compris dans un dialogue. La vue ne fixe que sa largeur. */
+body.rb .rb-recherche > svg { display: none; }
+body.rb[data-vue] :is(input[type="search"], [role="searchbox"]) {
+  --ui-recherche: commune;
+  box-sizing: border-box; min-width: 0; height: var(--h-controle); min-height: var(--h-controle);
+  border: none; border-radius: var(--r-rond); padding: 0 var(--f13) 0 var(--f34);
+  color: var(--texte); font: var(--g-normal) var(--t-corps)/var(--i-titre) var(--sans);
+  background:
+    radial-gradient(circle at 6.7px 6.7px, transparent 3.9px, var(--texte) 4.3px 5px, transparent 5.4px) var(--f13) 50% / 16px 16px no-repeat,
+    linear-gradient(45deg, transparent calc(50% - .9px), var(--texte) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .9px)) calc(var(--f13) + 9.7px) calc(50% + 4px) / 5px 5px no-repeat, var(--s-releve);
+  color-scheme: var(--ambiance); appearance: none;
+}
+body.rb[data-vue] :is(input[type="search"], [role="searchbox"])::placeholder { color: var(--pale); opacity: 1; }
+body.rb[data-vue] :is(input[type="search"], [role="searchbox"]):focus { outline: var(--f2) solid var(--orange); outline-offset: calc(-1 * var(--f2)); }
+
+
+/* Configuration : deux colonnes de réglages au bureau, une au téléphone. */
+.ecran-configuration { align-content: start; grid-auto-rows: max-content; }
+.ui-precision { display: block; font-size: var(--t-aide); color: var(--pale); line-height: var(--i-corps); font-variant-numeric: tabular-nums; }
+.ui-ecart { color: var(--orange); font-weight: var(--g-fort); }
+.ui-registre { display: grid; gap: var(--espace-panneaux); min-width: 0; overflow-wrap: anywhere; }
+.ui-registre > .ui-precision { padding-inline: var(--f13); }
+.ui-comptes { display: grid; gap: var(--espace-panneaux); }
+/* Réglage : ui-choix sur le label (nom à gauche, commande à droite), ui-bascule sur la case à cocher. */
+.ui-table-titre { margin: 0; padding: var(--retrait-panneau) var(--retrait-panneau) var(--f8); font-size: var(--t-corps); font-weight: var(--g-fort); }
+.ui-choix { display: flex; align-items: center; justify-content: space-between; gap: var(--f13); min-height: var(--h-ligne); padding: var(--f8) var(--f13); cursor: pointer; }
+.ui-choix > :first-child { min-width: 0; }
+.ui-choix > input { flex: none; }
+.ui-pas { display: flex; flex: none; align-items: center; gap: var(--f5); }
+.rb .ui-pas > .ui-btn { font-size: var(--t-titre); }
+.ui-pas > [aria-disabled="true"] { opacity: var(--o-discret); }
+.ui-pas > output { min-width: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
+.rb .ui-choix > select { flex: none; max-width: 55%; }
+.ui-choix-libre { display: grid; gap: var(--f8); padding: var(--f8) var(--f13) var(--f13); }
+.ui-choix-libre > p, .ui-choix-note { margin: 0; }
+.ui-choix-note { padding-inline: var(--f13); }
+.ui-sans-ecart { gap: 0; }
+.ui-sans-ecart[hidden], .ui-actions[hidden] { display: none; }
+.ui-sans-ecart > * + * { border-top: var(--e-fin) solid var(--trait); }
+.rb .ui-choix input[type="time"] { min-height: var(--h-controle); padding: 0 var(--f8); border: var(--e-fin) solid var(--trait); border-radius: var(--r-controle); background: var(--s-creux); color: var(--texte); color-scheme: var(--ambiance); font: var(--g-normal) var(--t-corps)/var(--i-corps) var(--sans); }
+.rb .ui-bascule { font: inherit; appearance: none; box-sizing: border-box; width: calc(var(--f55) - var(--f5)); height: calc(var(--f34) - var(--f5)); margin: 0; padding: var(--f3); border-radius: var(--r-rond); background: var(--trait-fort); cursor: pointer; }
+.rb .ui-bascule::before { content: ""; display: block; height: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--texte); }
+.rb .ui-bascule:checked { background: var(--orange); }
+.rb .ui-bascule:checked::before { transform: translateX(var(--f21)); background: var(--sur-orange); }
+.ui-registre summary { min-height: var(--h-controle); padding: var(--f8) var(--f13); }
+.ui-registre summary:hover { background: var(--s-creux); }
+.ui-registre :focus-visible { outline-offset: calc(-1 * var(--f3)); }
+.ui-registre summary > :first-child { flex: 1; }
+/* Premier niveau : ce qu'on lit d'abord sur l'écran, une seule fois par page */
+body.rb .ui-maitre { font-size: var(--t-titre); font-weight: var(--g-fort); line-height: var(--i-titre); }
+.ui-famille > summary { font-size: var(--t-corps); font-weight: var(--g-normal); }
+.ui-famille > summary .ui-precision { font-weight: var(--g-normal); }
+.ui-table { background: var(--pan); border: var(--e-fin) solid var(--trait); border-radius: var(--r-panneau); overflow: clip; }
+.ui-table > * + * { border-top: var(--e-fin) solid var(--trait); }
+.ui-table .ui-table { border-width: var(--e-fin) 0 0; border-radius: 0; }
+.ui-registre-deux { display: grid; gap: var(--espace-panneaux); min-width: 0; }
+@media (min-width: 1100px) { .ui-registre-deux { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+/* relancer une tâche en panne : le bouton, puis ce que le serveur a constaté */
+.ui-relance { display: flex; flex-wrap: wrap; align-items: center; gap: var(--f8) var(--f13); margin-top: var(--f8); font-size: var(--t-aide); color: var(--pale); }
+.ui-relance [data-ton="ok"] { color: var(--c-ok); }
+.ui-relance [data-ton="ko"] { color: var(--c-panne); }
+.ui-actions { display: flex; flex-wrap: wrap; gap: var(--f8); min-width: 0; }
+
+/* Squelette : la forme de la page pendant le chargement (QG_SQUELETTE, index.html). */
+.sq-page { flex: 1; min-width: 0; min-height: 0; inline-size: 100%; overflow: hidden; }
+.sq-corps-page { display: grid; gap: var(--f13); }
+.sq { display: block; max-inline-size: 100%; block-size: var(--f13); border-radius: var(--r-controle); background: var(--s-releve); opacity: var(--o-discret); }
+.sq-fin { block-size: var(--f8); opacity: var(--o-eteint); }
+.sq-btn { block-size: var(--h-controle); }
+.sq-chiffre { block-size: var(--f34); }
+.sq-rond { block-size: var(--f34); flex: none; border-radius: 50%; }
+.sq-pan { display: grid; align-content: start; gap: var(--espace-panneaux); padding: var(--retrait-panneau); border: var(--e-fin) solid var(--trait); border-radius: var(--r-panneau); background: var(--pan); }
+.sq-rang { display: flex; align-items: center; justify-content: space-between; gap: var(--f13); min-block-size: var(--f21); }
+.sq-corps-page > .sq-rang, .sq-haut .sq-rang, .sq-tuiles .sq-rang { justify-content: flex-start; }
+.sq-ligne { display: grid; align-content: center; gap: var(--f8); min-block-size: var(--h-ligne); }
+.sq-ligne + .sq-ligne { border-top: var(--e-fin) solid var(--trait); }
+.sq-trois, .sq-col, .sq-carte { display: grid; align-content: start; gap: var(--f8); }
+.sq-deux { display: grid; gap: var(--f13); }
+.sq-heros { display: flex; align-items: center; gap: var(--f34); }
+.sq-heros > div { flex: 1; display: grid; gap: var(--f13); }
+.sq-corps { flex: none; block-size: 110px; margin-inline: var(--f21); }
+.sq-centre { block-size: 60px; margin-inline: auto; border-radius: var(--r-panneau); }
+.sq-tuiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--f8); margin-block: var(--f21); }
+.sq-graphe { block-size: 144px; margin-block: calc(var(--f21) + var(--f8)) var(--f8); }
+.sq-cat { display: grid; align-content: center; box-sizing: border-box; block-size: var(--h-ligne); border-top: var(--e-fin) solid var(--trait); }
+.sq-fils { display: none; }
+.sq-fil { display: grid; align-content: end; gap: var(--f34); }
+.sq-bulle { block-size: 89px; margin-inline-start: auto; border-radius: var(--r-panneau); }
+.sq-reponse { display: flex; gap: var(--f13); }
+.sq-reponse > div { flex: 1; display: grid; align-content: start; gap: var(--f13); padding-block-start: var(--f8); }
+.sq-lanceur .sq-fil { padding: var(--f55) var(--f13); }
+@media (max-width: 1099px) { /* posé au-dessus de la saisie, là où les messages arriveront */
+  .sq-lanceur .sq-fil { box-sizing: border-box; block-size: calc(100dvh - var(--f55)); padding-block-end: calc(2 * var(--f55) + var(--f34)); }
+}
+.sq-erreur { display: grid; justify-items: center; gap: var(--f13); margin: auto; padding: var(--f55) var(--f13); text-align: center; color: var(--pale); font: var(--g-normal) var(--t-corps)/var(--i-corps) var(--sans); }
+.sq-erreur p { margin: 0; }
+@media (min-width: 1100px) {
+  .sq-trois { grid-template-columns: minmax(0, 1fr) minmax(250px, 1.13fr) minmax(0, 1fr); gap: var(--f13); }
+  .sq-haut { grid-column: 1 / -1; }
+  .sq-haut .sq-pan { grid-template-columns: 1fr auto; }
+  .sq-haut .sq-rang { grid-area: 1 / 2 / span 2; }
+  .sq-trois > .sq-heros { grid-row: 2; grid-column: 2; flex-direction: column; justify-content: center; min-block-size: 70dvh; }
+  .sq-trois > .sq-heros > div { flex: none; inline-size: 100%; justify-items: center; }
+  .sq-corps { inline-size: 110px !important; block-size: 40dvh; }
+  .sq-trois > .sq-col { grid-row: 2; grid-column: 1; }
+  .sq-trois > .sq-col:last-child { grid-column: 3; }
+  .sq-deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sq-tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sq-chat { display: grid; grid-template-columns: 300px minmax(0, 1fr); block-size: 100dvh; }
+  .sq-fils { display: grid; align-content: start; padding: var(--f13); border-right: var(--e-fin) solid var(--trait); }
+  .sq-lanceur .sq-fil { inline-size: min(100%, 720px); margin-inline: auto; box-sizing: border-box; }
+}
+.sq-calme .sq-haut { display: none; } /* rien à faire au dernier relevé : pas de carte en tête */
+
+/* Jauge : une forme pour toutes les pages. La vue donne la largeur du remplissage et, au besoin, sa couleur (--jauge). */
+:where(.rb-jauge, .rb-cat-barre, .cp-barre, .sa-jauge, .sa-prog) { position: relative; display: block; height: var(--h-jauge); border-radius: var(--h-jauge); background: var(--trait); }
+:where(.rb-jauge, .rb-cat-barre, .sa-jauge, .sa-prog) > i { display: block; height: 100%; border-radius: inherit; background: var(--jauge, var(--bleu)); }
+
+/* Le gras du navigateur (700) suit la graisse du système ; Activité garde la sienne. */
+:where(body.rb:not([data-vue="carte"])) :where(b, strong, h1, h2, h3, h4, th) { font-weight: var(--g-fort); }
+
+/* Menus du QG : panneaux, commandes, sous-menus et choix exclusifs. */
+body.rb .ui-actions-menu, body.rb dialog.ui-actions-menu { gap: 0; padding: var(--menu-marge); grid-template-columns: minmax(0, 1fr); }
+body.rb .ui-actions-menu > label.ui-btn.ui-choix { justify-content: space-between; }
+body.rb .ui-actions-menu > .ui-btn[hidden] { display: none; }
+body.rb :is(.sa-act,.rb-reco-act,.pr-actions:not(:has(label)),.rl-commandes,.rb-perso-outils) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--f5);
+}
+body.rb :is(.sa-act,.rb-reco-act,.pr-actions,.rl-commandes,.rb-perso-outils) > .ui-btn { flex: 0 1 auto; }
+body.rb .ui-actions-menu > header { padding-inline-start: var(--menu-retrait); }
+body.rb .ui-actions-menu > header h2 { font-size: var(--t-corps); }
+body.rb .ui-actions-menu > hr { margin: 0 var(--menu-retrait); border: 0; border-top: var(--e-fin) solid var(--trait2); }
+body.rb :is(.ui-actions-menu,.ui-menu-ligne,.ui-sous-menu) > :is(button,a,label,summary).ui-btn {
+  display: flex; align-items: center; justify-content: flex-start; gap: var(--menu-ecart);
+  width: 100%; min-height: var(--h-controle); padding-inline: var(--menu-retrait); min-width: 0; white-space: normal; overflow-wrap: anywhere;
+  background: transparent; color: var(--texte); font: var(--bouton-police); text-align: start;
+}
+body.rb :is(.ui-actions-menu,.ui-menu-ligne,.ui-sous-menu) > :is(button,a,label,summary).ui-btn:is(:hover,:focus-visible) { background: var(--s-creux); }
+body.rb :is(.ui-actions-menu,.ui-menu-ligne,.ui-sous-menu) > :is(button,a,label,summary).ui-btn svg { color: var(--pale); flex: none; }
+body.rb .rb-perso-outils > .ui-btn, body.rb .rl-commandes > .ui-btn { display: inline-flex; align-items: center; gap: var(--f8); }
+body.rb .ui-actions-menu > .ui-choix > span { margin-inline-end: auto; }
+.ui-sous-menu > summary > svg:last-child { margin-inline-start: auto; }
+.ui-sous-menu[open] > summary > svg:last-child { rotate: 90deg; }
+body.rb .ui-actions-menu .ui-menu-choix > .ui-segments { display: flex; flex-wrap: wrap; width: 100%; gap: var(--f2); }
+.ui-menu-choix > div:not(.ui-segments) { padding: var(--menu-marge) var(--menu-retrait); color: var(--pale); font-size: var(--t-aide); }
+.ui-menu-choix > div:empty { display: none; }
+body.rb .ui-menu-choix .ui-segments > .ui-btn { flex: 1 0 auto; min-height: var(--h-controle); padding-inline: var(--f5); }
+
+/* Barres d'outils des fenêtres. La recherche prend une rangée si elle manque de place. */
+body.rb .ui-outils-adaptables:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--f5); min-inline-size: 0; }
+body.rb .ui-outils-adaptables > .ui-recherche-outils {
+  box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%;
+  flex: 1 1 calc(13ch + var(--f55));
+}
+body.rb .ui-onglets-adaptables { display: flex; flex-wrap: wrap; gap: var(--f2); }
+body.rb .ui-onglets-adaptables > .ui-btn { flex: 1 1 auto; min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }
+@container (max-width: 345px) {
+  body.rb .ui-onglets-adaptables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1099px), (pointer: coarse) {
+  body.rb .ui-btn.ui-cible-tactile { min-inline-size: var(--h-doigt); min-block-size: var(--h-doigt); }
+}

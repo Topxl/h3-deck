@@ -1,0 +1,14 @@
+{
+  "name": "hermes-qg",
+  "label": "QG",
+  "description": "Project activity, conversations and model spend on mobile and desktop.",
+  "icon": "LayoutGrid",
+  "version": "0.5.5",
+  "tab": {
+    "path": "/qg",
+    "position": "after:chat"
+  },
+  "entry": "dist/index.js",
+  "css": "dist/style.css",
+  "api": "plugin_api.py"
+}

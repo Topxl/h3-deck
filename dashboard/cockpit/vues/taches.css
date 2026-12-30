@@ -1,0 +1,48 @@
+/* Page Tâches. Pannes, agenda, pauses, services : un panneau chacun, au téléphone comme au bureau.
+   Orange = choisi ou à faire. Vert, jaune, rouge = état. Boutons : systeme.css. */
+.tc { gap: 0; padding: 0 0 var(--f8); }
+.tc-msg { margin: 0; font-size: var(--t-aide); color: var(--pale); }
+.tc-msg:empty { display: none; }
+.tc-msg.plein { margin: 0 0 var(--f8); }
+.tc-msg.ko { color: var(--c-panne); }
+.tc-liste { display: grid; gap: var(--espace-panneaux); }
+.tc-groupe, .tc-vide { border: var(--e-fin) solid var(--trait); border-radius: var(--r-panneau); background: var(--pan); overflow: hidden; }
+.tc-vide { margin: 0; padding: var(--retrait-panneau); color: var(--pale); }
+.tc .tc-groupe-tete { display: flex; align-items: center; margin: 0; padding: var(--retrait-panneau); font: var(--g-fort) var(--t-corps)/var(--i-serre) var(--sans); color: var(--texte); }
+.tc-groupe-n { font-weight: var(--g-normal); color: var(--pale); font-variant-numeric: tabular-nums; }
+.tc-groupe.echec .tc-groupe-tete { color: var(--c-panne); }
+.tc-jour { margin: 0; padding: var(--f13) var(--f13) var(--f5); font: var(--g-fort) var(--t-aide)/var(--i-corps) var(--sans); color: var(--pale); }
+.tc-groupe-tete + .tc-jour { padding-top: 0; }
+.tc-tache + .tc-tache, .tc-groupe:not(.venir) .tc-tache { border-top: var(--e-fin) solid var(--trait); }
+.tc-tache.ouverte { background: var(--s-creux); }
+.tc-tache-bouton { display: grid; grid-template-columns: var(--f55) minmax(0, 1fr) auto; gap: var(--f13); align-items: center; width: 100%; min-height: var(--h-ligne); padding: var(--f8) var(--f13); background: none; border: 0; text-align: left; color: var(--texte); font: inherit; cursor: pointer; }
+.tc-tache-bouton:hover { background: var(--s-creux); }
+.tc-tache-bouton:focus-visible { outline-offset: calc(-1 * var(--e-fort)) !important; }
+/* l'heure ne sert de repère que dans l'agenda ; ailleurs elle est dans le détail */
+.tc-groupe:not(.venir) .tc-heure { display: none; }
+.tc-groupe:not(.venir) .tc-tache-bouton { grid-template-columns: minmax(0, 1fr) auto; }
+.tc-heure { font: var(--g-fort) var(--t-corps)/var(--i-titre) var(--sans); font-variant-numeric: tabular-nums; }
+.tc-nom { font: var(--g-moyen) var(--t-corps)/var(--i-titre) var(--sans); overflow-wrap: anywhere; }
+.tc :is(.tc-heure, .tc-nom) small { display: block; font: var(--g-normal) var(--t-aide)/var(--i-corps) var(--sans); color: var(--pale); text-wrap: pretty; }
+.tc-heure small { white-space: nowrap; }
+.tc-tache.pause .tc-nom { color: var(--pale); }
+.tc-signal { display: block; width: var(--f8); height: var(--f8); border: var(--e-fin) solid var(--pale); border-radius: 50%; }
+.tc-exec.ok .tc-signal { background: var(--c-ok); border-color: var(--c-ok); }
+.tc-exec.echec .tc-signal { background: var(--c-panne); border-color: var(--c-panne); }
+.tc-exec:is(.en_cours, .attention) .tc-signal { background: var(--c-attention); border-color: var(--c-attention); }
+.tc-choix { padding: var(--f5) var(--f13) var(--f13); }
+.tc-detail { margin: 0 0 var(--f5); font-size: var(--t-aide); line-height: var(--i-corps); color: var(--pale); overflow-wrap: anywhere; }
+/* bouton de la page Usage : une ligne neutre, pas une zone de couleur */
+.cr-modeles { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0 0 var(--f8); text-align: left; }
+.cr-modeles::after { content: ""; flex: none; width: 6px; height: 6px; border: solid var(--pale); border-width: var(--e-fleche) var(--e-fleche) 0 0; transform: rotate(45deg); }
+/* Pas de marge morte sous la page : elle ne défile que si les tâches dépassent l'écran (retour de Vin, 16/11) */
+body[data-vue="taches"] .rb-vue { padding-bottom: 0; }
+body[data-vue="taches"].rb { min-height: 0; }
+/* bureau : l'agenda à gauche, ce qui demande un regard à droite, au nombre d'or */
+@media (min-width: 1100px) {
+  body[data-vue="taches"] .tc { display: flex; flex-direction: column; max-width: none; padding: 0; }
+  .tc-corps { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .tc-liste { min-height: 0; overflow-y: auto; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); grid-template-rows: repeat(3, max-content) 1fr; }
+  .tc-groupe { grid-column: 2; align-self: start; }
+  .tc-groupe.venir { grid-area: 1 / 1 / 5 / 2; }
+}

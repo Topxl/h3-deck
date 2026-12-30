@@ -1,0 +1,12 @@
+.signal-etat { font-size: var(--t-aide); }
+.rb :is(.sa-journal, .mo-methode, .cp-methode) > summary { color: var(--pale); cursor: pointer; }
+body[data-vue="sante"] .sa-heros:not(.sa-soin) :is(.sa-tout, .sa-haut, .sa-bras-g, .sa-bras-d, .sa-tete, .sa-jambe-g, .sa-jambe-d, .sa-etincelle, .sa-goutte) { animation: none; }
+@media (min-width: 1100px) {
+  .cap-decision .cap-carte-raison, .cap-decision .cap-projet-but { display: none; }
+  .cap-decision .cap-volet { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .cap-consequences dt { font-weight: var(--g-fort); }
+  .cap-consequences dd { color: var(--pale); margin: 0 0 var(--f8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb .signal-jauge i, .rb .qg-pouls, .rb .cap-point { animation: none !important; transition: none !important; }
+}

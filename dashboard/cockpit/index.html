@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src data: blob:; media-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<!-- qg-bridge -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#0b0618">
+<title>QG for Hermes</title>
+<link rel="stylesheet" href="polices.css?v=20261024c">
+  <link rel="stylesheet" href="jetons.css">
+<link rel="stylesheet" href="os.css?v=20261229salons">
+<link rel="stylesheet" href="vues/taches.css?v=20261228t">
+
+<link rel="stylesheet" href="vues/modeles.css?v=20261228t">
+<link rel="stylesheet" href="vues/depenses-detail.css?v=20261228t">
+<link rel="stylesheet" href="vues/conso-projets.css?v=20261228t">
+<link rel="stylesheet" href="vues/conso-routines.css?v=20261229r">
+<link rel="stylesheet" href="vues/conso-chatgpt.css?v=20261228t">
+
+
+<link rel="stylesheet" href="vues/jours.css?v=20261228t">
+<link rel="stylesheet" href="vues/bulles.css?v=20261229r">
+
+<link rel="stylesheet" href="vues/map.css?v=20261230ac">
+<link rel="stylesheet" href="vues/fenetre.css?v=20261230sui" />
+
+
+
+
+
+
+<link rel="stylesheet" href="vues/carte-projet.css?v=20261230ac">
+<link rel="stylesheet" href="vues/logos-agents.css?v=20261230espace">
+<link rel="stylesheet" href="vues/cap-decision.css?v=20261229salons">
+
+<link rel="stylesheet" href="vues/cap-boucle.css?v=20261228voix">
+<link rel="stylesheet" href="vues/agents-missions.css?v=20261228t">
+<link rel="stylesheet" href="vues/chat.css?v=20261229ondes">
+
+
+<link rel="stylesheet" href="vues/qg.css?v=20261229salons">
+<link rel="stylesheet" href="systeme.css?v=20261229ligne">
+<link rel="stylesheet" href="bureau.css?v=20261228t">
+<link rel="stylesheet" href="signaux.css?v=20261228t">
+<link rel="stylesheet" href="verre.css">
+<link rel="stylesheet" href="mouvement.css">
+<script>/* Retour inutile sur qg. : retire avant le premier rendu, sinon il clignote (VJ 17/11). */
+if (location.hostname.startsWith("qg.")) document.currentScript.insertAdjacentHTML("afterend",
+  '<style>body.rb .rb-tete .rb-retour{display:none}</style>');</script>
+</head>
+<body class="rb verre" data-source="/api/stack" data-api="/api">
+<script>/* Le style et les tailles choisis sur cet appareil, avant le premier rendu. */
+try { for (const [nom, v] of Object.entries(JSON.parse(localStorage.getItem("qg.taille")) || {})) if (v >= .8 && v <= 1.3) document.documentElement.style.setProperty("--z-" + nom, v); } catch (e) { /* stockage refusé : tailles normales */ }
+try { document.body.classList.toggle("verre", localStorage.getItem("qg.style") !== "classique"); } catch (e) { /* stockage refusé : style par défaut */ }</script>
+<script type="application/json" id="noms-projets">{}</script>
+<script type="application/json" id="groupes-projets">{}</script>
+<script type="application/json" id="familles-projets">[]</script>
+<header class="rb-tete">
+  <a class="rb-retour ui-btn calme icone" href="/" aria-label="Back to dashboard" title="Back to dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></a>
+  <div class="rb-recherche" id="rb-recherche">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M20 20l-4-4"/></svg>
+    <input id="rb-recherche-champ" type="search" placeholder="Search" aria-label="Search QG" autocomplete="off" enterkeyhint="search">
+    <div class="rb-recherche-res" id="rb-recherche-res" hidden></div>
+  </div>
+  <button type="button" class="rb-menu ui-btn calme bascule" id="rb-menu" aria-label="Menu" title="Menu" aria-expanded="false" popovertarget="rb-menu-panneau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+  <div id="rb-menu-panneau" class="ui-options rb-menu-panneau ui-actions-menu" popover="auto" role="group" aria-label="Menu"></div>
+  <button type="button" class="tel-alimentation ui-btn calme bascule" id="tel-alimentation" aria-label="Shut down emulators" title="Shut down emulators" aria-expanded="false" popovertarget="tel-commandes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg><span>Emulators</span></button>
+  <div id="tel-commandes" class="ui-options tel-commandes ui-actions-menu" popover="auto" role="group" aria-label="Emulator shutdown">
+    <button type="button" class="ui-btn calme" data-eteindre="android">Shut down Android</button>
+    <button type="button" class="ui-btn calme" data-eteindre="iphone">Shut down iPhone</button>
+    <hr hidden>
+    <button type="button" class="ui-btn calme" data-eteindre="">Shut down all</button>
+    <p class="rb-note ko" role="status"></p>
+  </div>
+  <template id="modele-compte"><a class="ui-btn calme rb-nav rb-compte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 3-6 8-6s8 2 8 6"/></svg><span></span></a></template>
+  <button type="button" class="rb-perso-ico ui-btn calme bascule" id="rb-perso" title="Customize page" aria-label="Customize page" aria-expanded="false" popovertarget="rb-perso-panneau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg></button>
+  <section id="rb-perso-panneau" tabindex="-1" class="ui-options rb-perso-panneau" popover="auto" role="dialog" aria-labelledby="rb-perso-titre"></section>
+  <nav class="rb-onglets" id="rb-onglets" aria-label="Views">
+    <button type="button" class="ui-btn calme rb-nav" data-vue="lanceur" aria-label="Chat"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rb-bureau"><path d="M4 5h16v11H10l-5 4v-4H4z"/></g><g class="rb-mobile"><path d="M7 19 3 21l1.2-5A9 9 0 0 1 3 11.5C3 6.5 7 3 12 3s9 3.5 9 8.5S17 20 12 20a11 11 0 0 1-5-1Z"/><path d="M8 11.5h.3m3.55 0h.3m3.55 0h.3"/></g></svg><span class="rb-lib">Chat</span></button>
+    <button type="button" class="ui-btn calme rb-nav" data-vue="carte" aria-label="Activity"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rb-bureau"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></g><g class="rb-mobile"><rect x="3" y="3" width="7" height="7" rx="2.3"/><rect x="3" y="14" width="7" height="7" rx="2.3"/><rect x="14" y="14" width="7" height="7" rx="2.3"/><path d="M17.5 2.5Q18 6 21.5 6.5 18 7 17.5 10.5 17 7 13.5 6.5 17 6 17.5 2.5Z" fill="currentColor"/></g></svg><span class="rb-lib">Activity</span></button>
+    <button type="button" class="ui-btn calme rb-nav" data-vue="conso" aria-label="Spending"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rb-bureau"><path d="M5 20v-8M12 20V5M19 20v-5"/></g><g class="rb-mobile"><path d="M3 9C3 5 5 3 9 3h6q6 0 6 6v6q0 6-6 6H9q-6 0-6-6Z"/><path d="M7.5 16v-4m4.5 4V7.5m4.5 8.5v-6"/></g></svg><span class="rb-lib">Spending</span></button>
+    <button type="button" class="ui-btn calme rb-nav" data-vue="taches" aria-label="Tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2"/></svg><span class="rb-lib">Tasks</span></button>
+    <button type="button" class="ui-btn calme rb-nav" data-vue="configuration" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6m4 0h8M3 12h12m4 0h2M3 18h2m4 0h12"/><circle cx="11" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg><span class="rb-lib">Settings</span></button>
+    <button type="button" class="ui-btn calme rb-nav rb-coeur" data-vue="sante" aria-label="Health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="rb-lib">Health</span></button>
+  </nav>
+  <div class="rb-synchro" id="rb-synchro" role="status" title="loading" aria-label="loading"></div>
+</header>
+<aside id="po-bande" class="po-conteneur" aria-label="Spending categories" hidden></aside>
+<main id="rb-vue" class="rb-vue"><noscript><p class="rb-note">Enable JavaScript to open QG.</p></noscript></main>
+<script>/* Avant le premier rendu : la bonne page, la barre définitive et un squelette. app-os.js prend la suite avec les mêmes fonctions. */
+(() => {
+  const corps = document.body, nav = document.getElementById("rb-onglets"), main = document.getElementById("rb-vue");
+  const menu = document.getElementById("rb-menu"), menuPanneau = document.getElementById("rb-menu-panneau"), perso = document.getElementById("rb-perso");
+  const boutons = [...nav.children], par = (v) => boutons.find((b) => b.dataset.vue === v);
+  /* Trois pages dans la barre. Le reste suit au bureau ; au téléphone il se range dans le menu du creeper, avec les réglages de la page. */
+  window.QG_NAV = () => {
+    const bureau = matchMedia("(min-width:1100px)").matches;
+    nav.append(...(bureau ? ["carte", "lanceur", "conso"] : ["lanceur", "carte", "conso"]).map(par));
+    if (bureau) { nav.append(...["taches", "configuration", "sante"].map(par)); nav.before(perso); }
+    else menuPanneau.append(...["sante", "taches", "configuration"].map(par), perso);
+    (bureau ? nav : menuPanneau).append(...document.querySelectorAll(".rb-compte"));
+  };
+  /* le menu porte le visage et la pastille du bouton Santé */
+  window.QG_VISAGE = () => {};
+  const t = (l, c = "") => '<i class="sq ' + c + '" data-l="' + l + '"></i>';
+  const fois = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+  const pan = (...x) => '<div class="sq-pan">' + x.join("") + "</div>";
+  const rang = (...x) => '<div class="sq-rang">' + x.join("") + "</div>";
+  const barre = rang(t("89px", "sq-btn"), t("55px"), t("89px"));
+  const mesure = () => pan(rang(t("34%"), t("34px")), t("55%", "sq-fin"));
+  const ligne = (i) => '<div class="sq-ligne">' + t(["55%", "72%", "44%", "63%"][i % 4]) + t("34%", "sq-fin") + "</div>";
+  const fil = '<div class="sq-fil">' + t("63%", "sq-bulle") + fois(2, () => '<div class="sq-reponse">' + t("var(--f34)", "sq-rond") + "<div>" + t("55%") + t("92%") + t("76%") + "</div></div>") + "</div>";
+  /* le haut de Suivi : les vraies balises, donc la vraie taille ; vues/corps.js reprend les mêmes pièces en attendant le bracelet */
+  const segments = (n, c, f) => '<div class="ui-barre ui-segments part' + c + '">' + fois(n, () => '<span class="ui-btn">' + f + "</span>") + "</div>";
+  const lecture = '<div class="co-barre">' + t("44%") + "</div>";
+  const efforts = '<div class="co-efforts"><b>' + t("44px", "sq-texte") + "</b>" + t("144px", "sq-texte") + "</div>";
+  const jour = '<h2>' + t("55%", "sq-texte") + '</h2><div class="co-choix">' + segments(4, " co-chiffres", '<span class="co-nom">' + t("44px", "sq-texte") + "</span><b>" + t("34px", "sq-texte") + "</b>") + segments(3, "", t("44px", "sq-texte")) + "</div>" + lecture + t("100%", "co-dessin") + efforts;
+  const FORMES = {
+    "corps-jour": jour,
+    sante: '<div class="sq-trois"><div class="sq-haut">' + pan(t("144px"), t("63%"), rang(t("110px", "sq-btn"), t("110px", "sq-btn"))) + '</div><div class="sq-pan sq-heros">' + t("55px", "sq-corps")
+      + "<div>" + t("89px") + t("76px", "sq-chiffre") + t("100%", "sq-fin") + '</div></div><div class="sq-col">' + fois(4, mesure) + '</div><div class="sq-col">' + fois(5, mesure) + "</div></div>",
+    carte: barre + '<div class="sq-carte">' + t("149px", "sq-centre") + '<div class="sq-tuiles">' + fois(4, () => pan(rang(t("var(--f34)", "sq-rond"), t("55%")))) + '</div><div class="sq-deux">' + fois(4, () => pan(t("76px", "sq-fin"), t("72%"))) + "</div></div>",
+    conso: '<div class="us-page"><div class="us-rail us-principal"><section class="rb-pan us-carte us-quotas">'
+      + '<div class="us-quota-tete">' + t("55%") + t("100%", "sq-btn") + '</div>' + ligne(0) + t("100%", "sq-graphe") + '</section>'
+      + '<div class="co-zone"><section class="rb-pan us-carte co-jour">'
+      + jour + '</section></div></div></div>',
+    temps: '<div class="pj-duo"><div class="ac-zone rb-pan">' + t("100%", "sq-btn") + '<div class="sq-ligne">' + t("55%") + t("44%", "sq-chiffre") + "</div>" + t("100%", "sq-graphe") + fois(6, () => '<div class="sq-cat">' + rang(t("55%"), t("var(--f34)")) + "</div>") + "</div>"
+      + '<div class="pj-timeline rb-pan">' + rang(t("34%"), t("89px")) + fois(6, ligne) + "</div></div>",
+    lanceur: '<div class="sq-chat"><div class="sq-fils">' + t("100%", "sq-btn") + fois(9, ligne) + "</div>" + fil + "</div>",
+    fil,
+    liste: barre + '<div class="sq-pan">' + fois(9, ligne) + "</div>",
+  };
+  FORMES.conversations = FORMES.lanceur;
+  window.QG_SQ_CORPS = (nom) => {
+    const s = document.createElement("template");
+    s.innerHTML = FORMES["corps-" + nom];
+    s.content.querySelectorAll("[data-l]").forEach((i) => { i.style.inlineSize = i.dataset.l; });
+    for (const e of s.content.children) e.setAttribute("aria-hidden", "true");
+    return s.content;
+  };
+  window.QG_SQUELETTE = (nom) => {
+    const s = document.createElement("div");
+    s.className = "sq-page sq-" + nom;
+    s.innerHTML = "<p class=\"ui-lu\" role=\"status\">Loading…</p><div class=\"sq-corps-page\" aria-hidden=\"true\">" + (FORMES[nom] || FORMES.liste) + "</div>";
+    s.querySelectorAll("[data-l]").forEach((i) => { i.style.inlineSize = i.dataset.l; });
+    return s;
+  };
+
+  /* Même règle que vueDepart() (app-os.js), réduite à l'écran à dessiner. */
+  const hash = location.hash.slice(1), chemin = location.pathname.split("/")[1];
+  const CHEMINS = { chat: "lanceur", qg: "lanceur", agents: "carte", activite: "carte", usage: "conso", hermes: "configuration", ensemble: "carte", taches: "taches" };
+  const ANCRES = { skills: "skills", lanceur: "lanceur", conversations: "lanceur", agents: "carte", carte: "carte", conso: "conso", accueil: "carte", sante: "sante" };
+  let vue = hash.split("/")[0];
+  if (location.hostname.startsWith("qg."))
+    vue = ANCRES[hash] === "skills" ? "skills" : ["agents", "carte/suivi", "savoir", "carte/savoir"].includes(hash) ? "carte" : chemin === "stack" && hash ? ANCRES[hash] || "lanceur" : CHEMINS[chemin];
+  else vue = { conversations: "lanceur", agents: "carte", savoir: "carte", hermes: "configuration", routines: "conso", accueil: "carte" }[vue] || vue;
+  if (hash === "prospection") location.replace("/emails");
+  vue ||= "lanceur";
+  corps.dataset.vue = vue;
+  if (vue === "lanceur") corps.classList.add("chat-plein");
+  window.QG_NAV();
+  par(vue)?.setAttribute("aria-current", "page");
+  try { /* le dernier visage connu, au lieu du cœur */
+    const visage = JSON.parse(localStorage.getItem("qg.sante.visage"));
+    const dessiner = ([nom, attributs, enfants]) => {
+      const n = document.createElementNS("http://www.w3.org/2000/svg", nom);
+      attributs.forEach(([k, v]) => k !== "xmlns" && n.setAttribute(k, v));
+      n.append(...enfants.map(dessiner));
+      return n;
+    };
+    if (visage) { par("sante").querySelector("svg").replaceWith(dessiner(visage.svg)); par("sante").dataset.niv = visage.niv; corps.classList.toggle("sq-calme", !!visage.calme); }
+  } catch (e) { /* stockage fermé : le cœur reste */ }
+  window.QG_VISAGE();
+  main.setAttribute("aria-busy", "true");
+  main.append(window.QG_SQUELETTE(vue));
+  /* le relevé part pendant que le script se télécharge */
+  window.QG_LIRE = () => { /* 30 s pour répondre ; un téléchargement lent, lui, va au bout */
+    const arret = new AbortController(), minuteur = setTimeout(() => arret.abort(new DOMException("", "TimeoutError")), 30000);
+    return fetch(corps.dataset.source || "/api/stack", { credentials: "same-origin", cache: "no-store", signal: arret.signal }).finally(() => clearTimeout(minuteur));
+  };
+  window.QG_RELEVE = window.QG_LIRE();
+  window.QG_RELEVE.catch(() => { /* traité par charger() */ });
+})();</script>
+<div id="rb-fiche" class="rb-fiche" hidden>
+  <div class="rb-fiche-fond" data-fermer="1"></div>
+  <section class="rb-fiche-boite" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rb-fiche-titre">
+    <button type="button" class="rb-fermer ui-btn calme icone" data-fermer="1" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div id="rb-fiche-corps"></div>
+  </section>
+</div>
+
+<script src="icones.js" defer></script>
+<script src="commun.js?v=20261229ondes" defer></script>
+<script src="mouvement.js" defer></script>
+<script src="poste.js?v=20261024c" defer></script>
+<script src="vues/briques.js?v=20261228t" defer></script>
+<script src="vues/panneaux.js?v=20261228t" defer></script>
+
+
+<script src="vues/depenses-detail.js?v=20261212" defer></script>
+<script src="vues/modeles.js?v=20261228t" defer></script>
+<script src="vues/conso-projets.js?v=20261228t" defer></script>
+<script src="vues/conso-routines.js?v=20261228t" defer></script>
+
+
+
+
+
+<script src="vues/configuration.js?v=20261229b" defer></script>
+
+
+
+<script src="vues/jours.js?v=20261228t" defer></script>
+
+<script src="vues/bulles.js?v=20261229r" defer></script>
+
+<script src="vues/fenetre.js?v=20261230sui" defer></script>
+
+
+
+
+
+
+
+<script src="vues/map.js?v=20261229salons" defer></script>
+
+<script src="vues/cap-boucle.js?v=20261228voir" defer></script>
+<script src="vues/carte-projet.js?v=20261230ac" defer></script>
+<script src="vues/cap-decision.js?v=20261228voir" defer></script>
+
+
+<script src="vues/chat-texte.js?v=20261229" defer></script>
+<script src="vues/agents-missions.js?v=20261224n" defer></script>
+
+<script src="vues/chat.js?v=20261229avis2" defer></script>
+
+
+
+
+<script src="app-os.js?v=20261229salons" defer></script>
+</body>
+</html>

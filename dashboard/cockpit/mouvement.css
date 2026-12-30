@@ -1,0 +1,96 @@
+/* Mouvement : tout ce qui bouge dans l'interface se règle ici. Durées (--d-*) et courbes (--m-*) sont dans jetons.css.
+   Restent chez eux : le creeper (vues/sante.css) et les témoins « en cours » du canevas et du chat, qui sont du dessin.
+   Les gestes que le CSS ne sait pas faire (entrée d'une page, pastille qui glisse) sont dans mouvement.js. */
+
+/* ---- Toucher : tout ce qui se presse s'enfonce un peu, puis revient */
+.rb :is(button, .ui-btn, summary, .ui-bascule, .ui-choix, [role="button"], [role="menuitem"], [role="option"]) {
+  transition: background-color var(--d-vite) var(--m-sortie), color var(--d-vite) var(--m-sortie), border-color var(--d-vite) var(--m-sortie),
+    opacity var(--d-vite) var(--m-sortie), scale var(--d-vite) var(--m-sortie);
+}
+.rb :is(button, .ui-btn, .ui-bascule, [role="button"], [role="menuitem"], [role="option"]):active:not(:disabled, .carte-noeud, .mp-tiroir .projet-icone) { scale: var(--m-presse); } /* une carte du canevas se saisit pour glisser : elle garde sa taille */
+.rb :is(summary, .ui-options > .ui-btn, .tc-tache-bouton):active:not(:disabled) { scale: var(--m-presse-large); }
+.rb .ui-btn:active:not(:disabled) { filter: brightness(1.2); }
+
+/* ---- Bascules, chevrons, jauges, états */
+.rb :is(.ui-bascule::before, .rb-perso-ligne input::after) { transition: transform var(--d-moyen) var(--m-sortie); }
+.rb .rb-perso-ligne input { transition: background-color var(--d-moyen) var(--m-sortie); }
+.rb :is(.mo-chev, .sa-chev, .po-pu-chev, .ch-chevron, .cap-troncon svg, .cap-repli svg, .cap-rang > svg),
+body.rb .rb-vue :is(summary, .bl-nom, .atlas-tete)::after { transition: transform var(--d-moyen) var(--m-sortie), rotate var(--d-moyen) var(--m-sortie); }
+.rb :is(.sa-jauge i, .sa-prog > i) { transition: width var(--d-lent) var(--m-sortie); }
+.rb .sa-score b { transition: color var(--d-lent); }
+.rb .sa-prog.sa-indet > i { animation: sa-va-vient var(--d-souffle) ease-in-out infinite; }
+.rb .ac-pile { transition: opacity var(--d-moyen) var(--m-sortie); }
+.rb .sk-b circle { transition: fill var(--d-vite), stroke-opacity var(--d-vite); }
+.rb .cap-noeud circle { transition: stroke-width var(--d-vite); }
+
+/* ---- Ouvrir : menus depuis leur bouton, fenêtres depuis le bas au téléphone, au centre au bureau */
+.rb .ui-options:popover-open { transform-origin: top right; animation: mv-menu var(--d-moyen) var(--m-sortie); }
+.rb .rb-recherche-res:not([hidden]) { transform-origin: top; animation: mv-menu var(--d-moyen) var(--m-sortie); }
+.rb .ch-annuler, .cap-feuille[data-neuf] { animation: mv-monte var(--d-moyen) var(--m-sortie); }
+.rb :is(dialog:modal:not(.mp-dossier, .mp-contextuel, .mp-tiroir), .rb-fiche:not([hidden]) .rb-fiche-boite) { animation: mv-feuille var(--d-lent) var(--m-tiroir); }
+.rb dialog.mp-contextuel:modal { animation: mv-fondu var(--d-vite) var(--m-sortie); }
+.rb dialog::backdrop, .rb-fiche:not([hidden]) .rb-fiche-fond { animation: mv-fondu var(--d-moyen) var(--m-sortie); }
+@media (min-width: 1100px) {
+  .rb .rb-perso-panneau:popover-open { transform-origin: top left; }
+  .rb :is(dialog:modal:not(.mp-dossier, .mp-contextuel, .mp-tiroir), .rb-fiche:not([hidden]) .rb-fiche-boite) { animation: mv-fenetre var(--d-moyen) var(--m-sortie); }
+}
+.rb select:open::picker(select) { transform-origin: top; animation: mv-menu var(--d-moyen) var(--m-sortie); }
+/* ce qui se ferme s'efface plus vite qu'il n'arrive, sur place, sans retenir le doigt */
+.rb :is(.ui-options, dialog), .rb select::picker(select) { transition: opacity var(--d-vite) var(--m-sortie), display var(--d-vite) allow-discrete, overlay var(--d-vite) allow-discrete; }
+.rb .ui-options:not(:popover-open), .rb dialog:not([open]) { opacity: 0; pointer-events: none; }
+.rb select:not(:open)::picker(select) { opacity: 0; }
+:where(.rb) :where(dialog:not([open])) { position: fixed; inset-block: 0; }
+/* la fiche s'efface plus vite qu'elle n'arrive, sans retenir le doigt */
+.rb-fiche { transition: opacity var(--d-vite) var(--m-sortie), display var(--d-vite) allow-discrete; }
+.rb-fiche[hidden] { opacity: 0; pointer-events: none; }
+
+/* ---- Déplier : la hauteur suit, au lieu de sauter */
+.rb details { interpolate-size: allow-keywords; }
+.rb details::details-content { block-size: 0; overflow-y: clip; opacity: 0;
+  transition: block-size var(--d-moyen) var(--m-sortie), opacity var(--d-moyen) var(--m-sortie), content-visibility var(--d-moyen) allow-discrete; }
+.rb details[open]::details-content { block-size: auto; opacity: 1; }
+
+/* la pastille du choix glisse sous les libellés, de l'ancien au nouveau ; sa place vient de mouvement.js */
+.rb [data-glisse] { isolation: isolate; }
+.rb [data-glisse]::before { content: ""; position: absolute; z-index: -1; left: var(--gx); top: var(--gy); width: var(--gl); height: var(--gh); border-radius: var(--gr); background: var(--glisse); transform-origin: left; }
+.rb [data-glisse] > * { background: none !important; box-shadow: none !important; }
+
+/* ---- Attendre */
+.qg-pouls { animation: qg-p var(--d-souffle) ease-in-out infinite; }
+.sq-corps-page, .co-zone .sq:not(.sq-corps-page .sq) { animation: sq-souffle var(--d-souffle) ease-in-out infinite alternate; }
+
+@keyframes qg-p { 50% { transform: scale(1.35); opacity: var(--o-discret); } }
+@keyframes sa-va-vient { 0% { left: -38%; } 100% { left: 100%; } }
+@keyframes mv-fondu { from { opacity: 0; } }
+@keyframes mv-monte { from { opacity: 0; translate: 0 var(--f13); } }
+@keyframes mv-menu { from { opacity: 0; scale: .95; } }
+@keyframes mv-fenetre { from { opacity: 0; scale: .97; } }
+@keyframes mv-feuille { from { opacity: 0; translate: 0 var(--f55); } }
+@keyframes sq-souffle { from { opacity: 1; } to { opacity: var(--o-discret); } }
+
+/* Mouvement réduit dans le téléphone : tout est immédiat. */
+@media (prefers-reduced-motion: reduce) {
+  .rb *, .rb *::before, .rb *::after, .rb *::backdrop, .rb select::picker(select), .rb details::details-content { transition: none !important; animation: none !important; }
+  .rb :is(button, .ui-btn, summary, [role]):active { scale: none !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trajet .projet-icone .embleme, .trajet .mp-mini { transition: scale var(--d-moyen) var(--m-sortie); }
+  .trajet .projet-icone:active .embleme, .trajet .mp-pile:active .mp-mini { scale: .89; }
+  .trajet .projet-icone.mp-prise .embleme { scale: 1.13; }
+  .rb dialog.mp-tri:not(.mp-dossier, .mp-contextuel, .mp-tiroir):modal { animation: mp-tiroir var(--d-lent) var(--m-sortie); }
+  .trajet:has(dialog.mp-tri:not(.mp-dossier, .mp-contextuel, .mp-fiche, .mp-tiroir):modal) .arbre-corps { scale: .96; }
+  .rb dialog.mp-dossier {
+    transition: opacity var(--d-vite) var(--m-sortie), scale var(--d-vite) var(--m-sortie),
+      display var(--d-vite) allow-discrete, overlay var(--d-vite) allow-discrete;
+  }
+  .rb dialog.mp-dossier[open] { scale: 1; }
+  .rb dialog.mp-dossier:not([open]) { scale: .97; }
+  .rb dialog.mp-dossier::backdrop { animation: none; transition: opacity var(--d-vite) var(--m-sortie); }
+  .rb dialog.mp-dossier:not([open])::backdrop { opacity: 0; }
+  @starting-style {
+    .rb dialog.mp-dossier[open] { opacity: 0; scale: .97; }
+    .rb dialog.mp-dossier[open]::backdrop { opacity: 0; }
+  }
+  .trajet .arbre-corps { transition: scale var(--d-moyen) var(--m-sortie); }
+}
+@keyframes mp-tiroir { from { transform: translateY(45%); opacity: 0; } }

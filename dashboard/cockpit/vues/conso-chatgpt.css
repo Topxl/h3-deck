@@ -1,0 +1,127 @@
+/* Abonnements : mêmes repères pour Claude et chaque compte ChatGPT. */
+.cg-fenetres { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:var(--f8); }
+.cg-fenetre .signal-jauge { width:100%; margin:var(--f3) 0; }
+.ecran-conso .signal-jauge:not(.warn, .ko) { --jauge:var(--viol); }
+/* hors de la grille des fenêtres (Images, routeurs) : le nom et son montant sur une ligne, séparés */
+:is(.cg-corps, .cg-routeur) > .cg-fenetre { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 var(--f8); }
+.cg-routeur > .cg-fenetre > .cg-reste { flex-basis:100%; }
+.cg-periode { font-size:var(--t-aide); color:var(--pale); }
+.cg-fenetre b { font:var(--g-fort) var(--t-corps)/var(--i-titre) var(--sans); }
+.cg-reset { margin-top:var(--f5); font:var(--g-moyen) var(--t-aide)/var(--i-corps) var(--sans); color:var(--texte); }
+.cg-fenetre time { font:var(--g-normal) var(--t-aide)/var(--i-corps) var(--sans); color:var(--pale); }
+.cg-fenetre.plein b { color:var(--rouge); }
+.cg-fenetre.alerte b { color:var(--jaune); }
+.cg-graph { margin-top:var(--f13); }
+/* téléphone : la période et son chiffre sur une ligne, sans marge en trop dans le panneau */
+@media (max-width:1099px) {
+  .cg-fenetres .cg-fenetre > :not(.cg-periode, b) { grid-column:1 / -1; }
+  .cg-fenetres .cg-fenetre > b { justify-self:end; }
+  .cg-fenetres .cg-reset { margin-top:0; }
+}
+.cg-graph-titre{ color:var(--pale); font-size:var(--t-aide); }
+.cg-graph svg { display:block; width:100%; height:auto; margin-top:var(--f8); max-height:100px; overflow:visible; }
+.cg-graph svg text { fill:var(--pale); font:12px var(--sans); } /* le dessin est un peu réduit au téléphone : 12 dessinés font au moins 11 à l’écran */
+.cg-grille { stroke:var(--trait); stroke-width: var(--e-fin); }
+.cg-trace { fill:none; stroke:var(--texte); stroke-width: var(--e-fort); stroke-linejoin:round; }
+.cg-point { fill:var(--texte); }
+.cg-quota-lecture { min-height:1.5em; margin-top:var(--f5); color:var(--pale); font:var(--g-moyen) var(--t-aide)/var(--i-lecture) var(--sans); font-variant-numeric:tabular-nums; }
+.cg-quota-repere { pointer-events:none; }
+.cg-quota-repere line { stroke:var(--orange); stroke-width: var(--e-fin); }
+.cg-quota-repere circle { fill:var(--orange); stroke:var(--texte); stroke-width: var(--e-fin); }
+.cg-touchable { cursor:pointer; -webkit-tap-highlight-color:transparent; border-radius:var(--r-controle); }
+.cg-touchable:focus-visible { outline:var(--e-fort) solid var(--orange); }
+.cg-age { color:var(--pale); font-size:var(--t-aide); }
+.cg-age[data-ancien] { color:var(--jaune); }
+.cg-detail { margin-top:var(--f8); color:var(--pale); font-size:var(--t-aide); }
+.cg-detail summary { cursor:pointer; min-height:var(--h-doigt); display:flex; align-items:center; }
+.cg-detail .rb-courbe { width:100%; }
+.cg-routeur + .cg-routeur { margin-top:var(--f13); }
+.cg-barre { fill:var(--texte); opacity:var(--o-doux); }
+.cg-usagers { --part:var(--cyan); }
+.cg-moi { --part:var(--viol); }
+.cg-barre:is(.cg-usagers, .cg-moi) { fill:var(--part); opacity:1; }
+.cg-efface { opacity:var(--o-doux); }
+.cg-parts { display:flex; flex-wrap:wrap; gap:var(--f3) var(--f13); margin-top:var(--f8); font-size:var(--t-aide); color:var(--pale); font-variant-numeric:tabular-nums; }
+.cg-part::before { content:""; display:inline-block; width:var(--f8); height:var(--f8); margin-right:var(--f5); border-radius:50%; background:var(--part); }
+.cg-part b { color:var(--texte); }
+.cg-quand { margin-left:auto; }
+
+/* Suivi : chaque compte se lit avec son cycle ; les détails restent dépliables. */
+.us-page, .us-rail { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--espace-panneaux); align-content:start; font-variant-numeric:tabular-nums; }
+.us-rail { min-inline-size:0; }
+.us-cycle { min-inline-size:0; padding-block-start:var(--f5); color:var(--rose); }
+.us-cycle svg { display:block; inline-size:100%; overflow:visible; }
+.us-cycle svg text { fill:var(--pale); font:var(--g-normal) var(--t-aide)/var(--i-lecture) var(--sans); }
+.us-cycle svg .us-cycle-actif { fill:var(--texte); }
+.us-cycle-haut { stop-color:currentColor; stop-opacity:.32; }
+.us-cycle-bas { stop-color:currentColor; stop-opacity:.03; }
+.us-cycle-trace, .us-cycle-estimation { fill:none; stroke:currentColor; stroke-linejoin:round; stroke-linecap:round; stroke-width:var(--e-fort); }
+.us-cycle-estimation { stroke-dasharray:2 4; opacity:var(--o-doux); }
+.us-cycle-estimation.warn { stroke:var(--jaune); }
+.us-cycle-point { fill:currentColor; }
+.us-cycle-lecture { margin:var(--f3) 0 0; color:var(--pale); font:var(--g-normal) var(--t-aide)/var(--i-lecture) var(--sans); min-height:1lh; }
+.us-reste { font-size:var(--t-chiffre); line-height:var(--i-serre); font-weight:var(--g-fort); }
+.us-quotas .us-valeur { font-size:var(--t-aide); }
+
+.us-quotas { display:grid; gap:var(--f8); }
+.us-quota-tete { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--f8); }
+body.rb .rb-vue .us-comptes { display:flex; flex-wrap:wrap; gap:var(--f3); max-inline-size:100%; padding:var(--f3); }
+body.rb .rb-vue .us-comptes > .us-compte { display:inline-flex; align-items:center; justify-content:center; gap:var(--f5); font-size:var(--t-aide); padding-inline:var(--f8); }
+body.rb .rb-vue .us-compte > svg { fill:currentColor; stroke:none; }
+body.rb .rb-vue .us-compte > span { max-inline-size:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width: 600px) {
+  body.rb .rb-vue .us-quota-tete > .us-comptes { inline-size:100%; }
+  body.rb .rb-vue .us-comptes > .us-compte { flex:1 1 calc(var(--f89) - var(--f13)); flex-direction:column; min-block-size:var(--f55); padding:var(--f5); text-align:center; }
+}
+.us-quota-apercu { display:grid; gap:var(--f13); padding-block:var(--f13); }
+.us-quota-mesures { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--f8) var(--f21); }
+.us-quota-mesure { display:grid; gap:var(--f3); min-inline-size:0; }
+.us-quota-mesures small { color:var(--pale); font-size:var(--t-aide); }
+.us-quota-mesures > .signal-jauge, .us-quota-mesures > small { flex-basis:100%; }
+.us-abonnement > .us-ligne { border-block-start:var(--e-fin) solid var(--trait); }
+.us-quotas .us-valeur.warn { color:var(--jaune); }
+.us-quotas .us-valeur.ko { color:var(--rouge); }
+:is(.us-carte, .us-quota-tete) > h2 { margin:0; padding:var(--f13) 0 var(--f8); font:var(--g-fort) var(--t-corps)/var(--i-corps) var(--sans); color:var(--texte); }
+.us-quotas > .ui-btn { justify-self:start; }
+.us-quota-tete > h2, .us-quotas > .rb-note { padding:0; margin:0; }
+.us-ligne + .us-ligne { border-top:var(--e-fin) solid var(--trait); }
+.us-quota-apercu > .cg-graph { max-width:377px; }
+body.rb .rb-vue :is(.us-carte, .us-abonnement) > .us-ligne > summary, div.us-ligne { display:flex; align-items:center; min-height:var(--h-ligne); }
+.us-ligne > b, .us-ligne > summary > b { flex:1; font:var(--g-moyen) var(--t-corps)/var(--i-corps) var(--sans); color:var(--texte); }
+.us-tete { flex:1; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:var(--f3) var(--f8); padding-block:var(--f5); color:var(--texte); font:var(--g-normal) var(--t-corps)/var(--i-corps) var(--sans); }
+.us-tete b { font-weight:var(--g-moyen); }
+.us-tete small { grid-column:1 / -1; color:var(--pale); font-size:var(--t-aide); }
+.ecran-conso .us-tete .signal-jauge { grid-column:1 / -1; width:100%; margin:var(--f3) 0; }
+.us-tete .us-valeur.warn { color:var(--jaune); }
+.us-tete .us-valeur.ko { color:var(--rouge); }
+.us-corps { padding-bottom:var(--f13); }
+.us-corps > .rb-note { margin:0; }
+.us-infos { margin:0; }
+.us-infos > div { display:flex; justify-content:space-between; gap:var(--f13); padding-block:var(--f5); font-size:var(--t-aide); }
+.us-infos dt { color:var(--pale); }
+.us-infos dd { margin:0; text-align:end; color:var(--texte); }
+/* le contenu déplié est déjà dans une carte : ni cadre, ni second titre */
+.ecran-conso .us-corps .rb-pan { padding:0; border:0; background:none; }
+.us-corps > .rb-pan > .rb-pan-tete > b { display:none; }
+/* colonne étroite au bureau : le dessin garde sa taille, ses dates restent lisibles */
+.us-soldes .cg-graph { max-width:377px; }
+body[data-vue="conso"] .us-soldes .cg-graph svg text { font-size:var(--t-aide); }
+/* Suivi tient en peu de hauteur : lignes au plus petit doigt confortable, soldes non ouvrables plus serrés. */
+.ecran-conso .us-page { --h-ligne:var(--h-controle); }
+.us-soldes > div.us-ligne { min-height:var(--f34); }
+.ecran-conso .us-carte > h2 { padding:var(--f8) 0 var(--f5); }
+
+.ecran-conso { grid-template-columns: minmax(0, 1fr); align-content: start; }
+.rb-recherche:has(.us-nav), .us-nav { display: flex; align-items: center; gap: var(--f5); }
+.rb-recherche:has(.us-nav) > input { flex: 1; padding-inline-end: var(--f5); text-overflow: ellipsis; }
+.rb-recherche:has(.us-nav) > input:placeholder-shown::-webkit-search-cancel-button { display: none; }
+body.rb[data-vue="conso"] .us-nav > .ui-btn {
+  --bouton-fond: var(--s-tete); --bouton-survol: var(--s-tete); --bouton-choisi: var(--c-choisi);
+}
+.rb .us-nav > .ui-btn[aria-current="page"] > svg { color: var(--orange); }
+.rb.verre .us-nav > .ui-btn[aria-current="page"] { --bouton-choisi: var(--ve-choix); }
+.rb.verre .us-nav > .ui-btn[aria-current="page"] > svg { color: var(--sur-orange); }
+body.rb:has(.us-temps[aria-current="page"]) #rb-perso { display: none; }
+.us-semaines { display:flex; align-items:center; justify-content:space-between; gap:var(--f5); }
+.us-semaines .us-cycle-lecture { margin:0; text-align:center; }
+.us-semaines .ui-btn.icone { flex-shrink:0; font-size:var(--t-titre); }

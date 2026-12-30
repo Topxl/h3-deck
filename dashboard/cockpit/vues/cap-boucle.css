@@ -1,0 +1,32 @@
+/* Activité : à choisir, résultats, ce que VJ a appris au système. La même fiche sert au canevas. */
+.cap-b-fiche { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--f13); padding: var(--f8) 0 var(--f21); font-size: var(--t-corps); line-height: var(--i-corps); overflow-wrap: anywhere; max-inline-size: 68ch; }
+body.rb[data-vue] .rb-vue .cap-b-fiche :is(p, a) { margin: 0; font-size: var(--t-corps); line-height: var(--i-corps); }
+.cap-b-fiche[aria-busy="true"] { opacity: var(--o-discret); }
+/* Les décisions se partagent la rangée à parts égales, Écouter la finit ; la conversation est un lien, pas une décision. */
+.cap-b-fiche .cap-actions > .ui-btn:not(.icone) { flex: 1 1 0; min-inline-size: max-content; }
+.cap-b-fiche .cap-b-parler { display: flex; align-items: center; justify-content: space-between; gap: var(--f8); border-block-start: var(--e-fin) solid var(--trait2); border-radius: 0; }
+.cap-b-fiche .cap-message:empty { display: none; }
+.cap-b-ligne b { color: var(--pale); font-weight: var(--g-moyen); }
+.cap-b-ligne[data-attention] b { color: var(--c-attention); }
+.cap-b-ligne a { color: var(--openrouter); }
+.cap-b-choix { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--f3); }
+.cap-b-choix label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--f13); align-items: start; padding: var(--f8) var(--f13); min-height: var(--h-controle); border-radius: var(--r-controle); cursor: pointer; }
+.cap-b-choix label:has(:checked) { background: var(--c-choisi); }
+.cap-b-choix input { font-family: inherit; margin: var(--f3) 0 0; inline-size: var(--f21); block-size: var(--f21); accent-color: var(--orange); }
+.cap-b-choix b { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--f8); font-weight: var(--g-fort); }
+.cap-b-choix small { color: var(--pale); font-size: var(--t-aide); font-weight: var(--g-normal); }
+.cap-boucle .cap-b-fiche { padding-inline-start: calc(var(--f8) + var(--f8)); }
+.cap-b-regle { display: flex; align-items: center; justify-content: space-between; gap: var(--f13); }
+.cap-boucle li small { display: block; color: var(--pale); font-size: var(--t-aide); }
+.cap-b-saisie { display: flex; gap: var(--f8); }
+.cap-b-saisie input { flex: 1; min-width: 0; }
+.cap-b-fiche .cap-champ textarea, .cap-b-saisie input { font-size: var(--t-corps); }
+@media (max-width: 1099px) {
+  body.rb[data-vue] :is(.cap-b-fiche, .cap-boucle) .ui-btn { min-height: var(--h-doigt); }
+  .cap-boucle .cap-b-fiche { padding-inline-start: 0; }
+}
+@container (min-width: 700px) {
+  .cap-direct .cap-boucle .cap-rang { grid-template-columns: var(--f8) 144px minmax(0, 1fr) auto auto; }
+  .cap-direct .cap-boucle .cap-rang > svg { grid-column: 5; }
+  .cap-direct .cap-boucle .cap-b-fiche { padding-inline-start: calc(var(--f8) + 144px + var(--f8) * 2); }
+}

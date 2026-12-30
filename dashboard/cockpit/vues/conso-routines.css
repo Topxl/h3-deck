@@ -1,0 +1,12 @@
+/* Carte « Routines » de la page Usage (préfixe cr-). Réutilise cp- pour la barre. */
+.cr-item { display: block; }
+.cr-tete { display: block; width: 100%; padding: var(--f5) 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cr-b { display: block; height: 100%; background: var(--orange, var(--orange)); opacity: var(--o-doux); }
+.cr-sous { display: block; margin-top: var(--f2); font: var(--g-moyen) var(--t-aide)/var(--i-serre) var(--mono); color: var(--pale); }
+.cr-det { padding: var(--f3) 0 var(--f8); }
+.cr-muet { display: block; width: 100%; margin-top: var(--f8); padding: var(--f8) var(--f8); background: none; border: var(--e-fin) dashed var(--trait); border-radius: var(--r-controle); color: inherit; font: inherit; font-size: var(--t-aide); text-align: left; cursor: pointer; }
+.cr-muettes { margin-top: var(--f5); }
+.cr-muettes .cp-nom { display: block; font-size: var(--t-aide); padding: var(--f3) 0; }
+/* « Supprimer une routine » */
+.rt-gerer { margin: var(--f8) 0 var(--f5); display: flex; flex-wrap: wrap; align-items: center; gap: var(--f8) var(--f13); }
+.rt-gerer .rb-note { margin: 0; flex: 1 1 180px; }

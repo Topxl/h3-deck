@@ -1,0 +1,62 @@
+/* QG : un seul écran. Dossiers dépliants, agents en cartes, conversation. */
+.qg { display: grid; gap: var(--f13); grid-template-columns: 1fr; padding-bottom: var(--f89); }
+.qg-liste { display: grid; gap: var(--f8); align-content: start; }
+.qg-ic { width: calc(var(--icone-taille) * 1.1); height: calc(var(--icone-taille) * 1.1); flex: none; fill: none; stroke: currentColor; stroke-width: var(--icone-trait); stroke-linecap: var(--icone-bout); stroke-linejoin: var(--icone-bout); }
+.qg-sec { border: var(--e-fin) solid var(--trait2); border-radius: var(--r-panneau); background: var(--pan); overflow: hidden; }
+.qg-sec.n1 { border-radius: var(--r-panneau); background: var(--fond2); margin-top: var(--f8); }
+.qg-sec-t { display: flex; align-items: center; gap: var(--f13); width: 100%; min-height: 56px; padding: var(--f8) var(--f13); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.qg-sec.n1 .qg-sec-t { min-height: 48px; }
+.qg-sec-t.cible { background: color-mix(in srgb, currentColor 10%, transparent); }
+.qg-sec-t:focus-visible, .qg-ag:focus-visible { outline: var(--e-fort) solid currentColor; outline-offset: calc(-1 * var(--e-fort)); }
+.qg-rond { position: relative; display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: color-mix(in srgb, currentColor 18%, transparent); border: var(--e-fort) solid currentColor; }
+.qg-rond.p { width: 36px; height: 36px; border-width: var(--e-fleche); }
+.qg-sn { flex: 1; min-width: 0; font-size: var(--t-corps); font-weight: var(--g-fort); color: var(--texte); overflow-wrap: anywhere; }
+.qg-sec.n1 .qg-sn { font-size: var(--t-corps); }
+.qg-pt { padding: var(--f2) var(--f8); border-radius: var(--r-panneau); background: var(--vert); color: var(--fond); font-size: var(--t-aide); font-weight: var(--g-fort); white-space: nowrap; }
+.qg-cnt { min-width: 24px; padding: var(--f2) var(--f8); border-radius: var(--r-panneau); background: var(--fond2); color: var(--pale); font-size: var(--t-aide); text-align: center; }
+.qg-chev { width: 24px; text-align: center; font-size: var(--t-titre); line-height: var(--i-net); color: var(--pale); flex: none; }
+.qg-sec-c { padding: 0 var(--f13) var(--f13); }
+.qg-grille { display: grid; gap: var(--f8); grid-template-columns: 1fr; }
+.qg-cell { border: var(--e-fin) solid var(--trait2); border-radius: var(--r-panneau); background: var(--carte); overflow: hidden; }
+.qg-ag { display: flex; align-items: center; gap: var(--f13); width: 100%; min-height: 64px; padding: var(--f8) var(--f13); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.qg-ag.sel { background: color-mix(in srgb, currentColor 8%, transparent); }
+.qg-ag.gris { color: var(--pale); }
+.qg-ag.gris .qg-rond { border-color: var(--trait-fort); background: var(--fond2); border-style: dashed; }
+.qg-txt { flex: 1; min-width: 0; display: grid; gap: var(--f2); }
+.qg-an { font-size: var(--t-corps); font-weight: var(--g-fort); color: var(--texte); overflow-wrap: anywhere; line-height: var(--i-titre); }
+.qg-ag.gris .qg-an { color: var(--pale); font-weight: var(--g-moyen); }
+.qg-at { font-size: var(--t-aide); color: var(--pale); }
+.qg-pouls { position: absolute; right: calc(-1 * var(--f2)); top: calc(-1 * var(--f2)); width: 12px; height: 12px; border-radius: 50%; background: var(--vert); border: var(--e-fort) solid var(--carte); }
+.qg-fiche { padding: var(--f2) var(--f13) var(--f13); border-top: var(--e-fin) solid var(--trait2); }
+.qg-tache { margin: var(--f8) 0; font-size: var(--t-corps); line-height: var(--i-lecture); color: var(--texte); overflow-wrap: anywhere; }
+.qg-subs { list-style: none; margin: var(--f8) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--f5); }
+.qg-subs li { padding: var(--f5) var(--f8); border-radius: var(--r-panneau); background: var(--fond2); color: var(--pale); font-size: var(--t-aide); }
+.qg-subs li.vif { color: var(--texte); box-shadow: inset 0 0 0 var(--e-fin) var(--vert); }
+.qg-vide { color: var(--pale); font-size: var(--t-corps); }
+.qg-centre { min-height: 0; }
+.qg-fdl { display: grid; grid-template-columns: 70px 1fr; gap: var(--f5) var(--f8); margin: 0; font-size: var(--t-aide); }
+.qg-fdl dt { color: var(--pale); } .qg-fdl dd { margin: 0; color: var(--texte); word-break: break-word; }
+.qg-cwd { font-size: var(--t-aide); }
+.qg-centre { border: var(--e-fin) solid var(--trait2); border-radius: var(--r-panneau); background: var(--pan); overflow: hidden; display: flex; flex-direction: column; }
+@media (min-width: 700px) { .qg-grille { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) {
+  .qg { grid-template-columns: minmax(0, 1fr) 400px; align-items: start; }
+  .qg-centre { position: sticky; top: var(--f13); max-height: calc(100vh - 24px); }
+}
+
+/* 2026-11 : QG bureau. Tuiles projets a gauche, colonne « Parler a » fixe a droite sur toute la hauteur */
+@media (min-width: 1100px) {
+  .qg { grid-template-columns: minmax(0, 1fr) clamp(400px, 32vw, 520px); gap: var(--f13); align-items: start; padding-bottom: var(--f21); }
+  .qg-liste { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--f13); align-items: start; }
+  .qg-liste > .qg-sec.qg-ouv, .qg-liste > .qg-vide { grid-column: 1 / -1; }
+  .qg-liste > .qg-sec:not(.qg-ouv) .qg-sec-t { min-height: 76px; }
+  .qg-grille { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .qg-centre { position: sticky; top: var(--f13); height: calc(100vh - 84px); height: calc(100dvh - 84px); min-height: 480px; max-height: none; }
+}
+
+/* accueil mobile : une seule colonne qui ne dépasse jamais l'écran, barre du bas fixe */
+html, body.rb { max-width: 100%; overflow-x: clip; }
+body[data-vue="lanceur"] { height: auto !important; min-height: 100dvh; overflow: visible !important; display: block !important; }
+.rb-vue { max-width: 100%; overflow-x: clip; }
+
+.qg-suivi-note { margin: var(--f8) 0; color: var(--pale); font-size: var(--t-aide); }

@@ -1,0 +1,98 @@
+/* Usage : barre de jour (chevrons, date), piste de 3 jours qui glisse, lignes propres aux jours passés. Préfixe jr-.
+   Cibles de 44 px, jamais d'action au survol seul. Le glissé horizontal est lu par jours.js ; touch-action: pan-y
+   laisse le défilement vertical au navigateur. Mouvement : transform et opacity seulement, hors la hauteur de la fenêtre
+   (jours.js l'interpole, rien ne vient en dessous). */
+.jr-usage { touch-action: pan-y; width: 100%; box-sizing: border-box; overflow-x: clip; } /* pleine largeur : les chevrons ne bougent pas d'un jour à l'autre */
+.jr-barre { grid-column: 1 / -1; display: flex; align-items: stretch; gap: var(--f8); }
+
+/* la fenêtre cache les jours voisins ; la piste porte le jour affiché en flux et ses deux voisins en absolu */
+.jr-fenetre { grid-column: 1 / -1; min-width: 0; overflow-x: visible; overflow-y: clip; overflow-clip-margin: 8px; }
+.jr-piste { position: relative; }
+.jr-usage[data-etat="suivi"] .jr-piste, .jr-usage[data-etat="anim"] .jr-piste { will-change: transform; }
+/* un jour = une grille à 2 colonnes, repliée à 1 colonne sous 760 px */
+.jr-vue { display: grid; grid-template-columns: 1fr 1fr; gap: var(--f13); width: 100%; box-sizing: border-box; min-width: 0;
+  font-variant-numeric: tabular-nums; }
+.jr-vue.jr-g, .jr-vue.jr-d { position: absolute; top: 0; visibility: hidden; pointer-events: none; }
+.jr-vue.jr-g { left: calc(-100% - var(--f13)); }
+.jr-vue.jr-d { left: calc(100% + var(--f13)); }
+.jr-usage:not([data-etat="repos"]) .jr-vue { visibility: visible; }
+@media (max-width: 760px) { .jr-vue { grid-template-columns: 1fr; } }
+/* les barres s'étirent depuis la gauche (scaleX) au lieu de sauter */
+.jr-vue .rb-jauge i, .jr-vue .rb-cat-barre i { transform-origin: 0 50%; }
+
+.jr-chev { flex: none; }
+.jr-chev svg { width: calc(var(--icone-taille) * 1.1); height: calc(var(--icone-taille) * 1.1); fill: none; stroke: currentColor; stroke-width: var(--icone-trait); stroke-linecap: var(--icone-bout); stroke-linejoin: var(--icone-bout); }
+/* la date : deux couches dans la même case, la nouvelle se fond dans l'ancienne (WAAPI, 220 ms) */
+.jr-date { flex: 1; min-width: 0; display: grid; place-items: center; position: relative; }
+.jr-dc { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: var(--f2); min-width: 0; max-width: 100%; }
+.jr-dc b { color: var(--texte); font-weight: var(--g-fort); font-variant-numeric: tabular-nums; }
+.jr-dc small { font-size: var(--t-aide); color: var(--pale); }
+/* hors d'aujourd'hui : la date porte l'accent, c'est elle qui ramène */
+.jr-dc-a b, .jr-dc-a small { color: var(--orange); }
+/* OpenRouter d'un jour passé : même ligne que sur le jour courant, sans geste (aucun détail à ouvrir) */
+.jr-or { display: flex; align-items: center; justify-content: flex-start; gap: var(--f8); flex-wrap: nowrap; white-space: nowrap; width: 100%;
+  margin: var(--f8) 0 0; padding: var(--f8) 0 0; border-top: var(--e-fin) solid var(--trait); color: var(--pale); font: var(--g-moyen) var(--t-aide)/var(--i-net) var(--sans); }
+
+/* COMPACT (2026-10-31, demande VJ) : page Usage seulement. Cartes serrées, tout ce qui tient sur une ligne y tient.
+   Préfixe .ecran-conso : rien ne déborde sur l'accueil, Skills ni Routines (qui gardent .rb-vue et .rb-pan d'origine). */
+.ecran-conso .jr-barre { gap: 0; }
+.ecran-conso .jr-vue { gap: var(--f5); }
+.ecran-conso .jr-dc { flex-direction: row; align-items: baseline; gap: var(--f8); }
+.ecran-conso .jr-dc small { font-size: var(--t-aide); }
+.ecran-conso .rb-pan { --bleu: var(--viol); } /* le bleu de base est trop sombre pour une jauge */
+.ecran-conso .rb-pan-tete { margin-bottom: var(--f8); font-size: var(--t-aide); }
+.ecran-conso .rb-pan-tete b { font-size: var(--t-corps); }
+.ecran-conso .rb-pan-tete span { text-transform: none; font-size: var(--t-aide); }
+/* Conso du jour : deux jauges côte à côte, courbe basse, OpenRouter et Détail sur une ligne */
+.ecran-conso .rb-conso-ligne { margin: 0 0 var(--f5); min-width: 0; }
+.ecran-conso .rb-conso-lib { flex-wrap: wrap; gap: 0 var(--f5); margin-bottom: var(--f3); font-size: var(--t-aide); text-transform: none; }
+.ecran-conso .rb-conso-lib b { font-size: var(--t-aide); }
+.ecran-conso .rb-jauge { margin: 0 0 var(--f2); }
+.ecran-conso .rb-courbe-bloc { margin: var(--f2) 0 0; }
+/* vue repliée : une ligne dense (résumé + DÉTAIL), puis la ligne OpenRouter ; tout le reste est dans le détail */
+/* détail ouvert : tout ce que la vue repliée ne montre pas (sous-titres, changements, cartes) reprend sa place */
+.ecran-conso .rb-choisir { min-width: 64px; margin: var(--f5) 0 0 auto; display: block; }
+/* Depuis hier : une ligne par sujet, le sous-titre reste en infobulle et la page cible un clic plus loin */
+.ecran-conso .rb-ligne .rb-txt small { display: none; }
+.ecran-conso .rb-ligne { min-height: 40px; }
+.ecran-conso .rb-mini-t { margin: var(--f5) 0 var(--f2); font-size: var(--t-aide); }
+@media (min-width: 760px) { .ecran-conso { margin: 0; } }
+.ecran-conso .rb-ligne { padding: 0; }
+.ecran-conso .rb-hier-t { display: none; }
+.ecran-conso .rb-hier-t + .rb-liste { border-top: var(--e-fin) solid var(--trait); margin-top: var(--f2); }
+.ecran-conso .rb-hier-t + .rb-liste .rb-ligne:nth-child(n+3) { display: none; }
+.ecran-conso .rb-pan .rb-pied { margin-top: var(--f5); }
+.ecran-conso .rb-pan .cp-leg .rb-pied { margin: 0; }
+/* étiquettes d'heures de la courbe : lisibles à 12 px une fois la courbe mise à l'échelle de la carte */
+.ecran-conso .rb-courbe .cc-h { font-size: var(--t-aide); }
+/* texte de 12 px au minimum dans le détail */
+.ecran-conso dt, .ecran-conso .rb-cats-t { font-size: var(--t-aide); }
+.ecran-conso .po-g-max, .ecran-conso .po-g-bas, .ecran-conso .po-g-bas span, .ecran-conso .rb-quand, .ecran-conso .mo-tend, .ecran-conso .mo-m small,
+.ecran-conso .mo-det small, .ecran-conso .mo-g small, .ecran-conso .rb-mini-t { font-size: var(--t-aide); }
+.ecran-conso .mo-grp > b, .ecran-conso .mo-q h4, .ecran-conso .mo-qa { font-size: var(--t-aide); }
+/* Usage replié : les 2 jauges tiennent à côté du bouton Détail */
+/* Motion : pas de bouton Détail sur Conso du jour, la carte Dépenses juste dessous porte le détail (VJ, 2026-10-31) */
+/* Motion : marges latérales des autres cartes (13 px), pas les 10 px de la page Usage */
+
+/* Hiérarchie visuelle de l'écran Usage (2026-10-31) : un chiffre dominant par carte, le reste en gris, comme l'écran Apps. */
+.ecran-conso .cp-nom { color: var(--pale); }
+.ecran-conso .cp-haut b { font: var(--g-fort) var(--t-aide)/var(--i-serre) var(--mono); color: var(--texte); }
+.ecran-conso .cp-ligne:nth-child(-n+3) .cp-nom { color: var(--texte); font-weight: var(--g-moyen); }
+.ecran-conso .cp-ligne:nth-child(n+4) .cp-haut b { color: var(--pale); font-weight: var(--g-moyen); }
+
+/* Routines : même règle que Où part la conso. Les 3 plus chères en blanc, la première seule garde l'accent plein. */
+.ecran-conso .cr-item .cp-haut b { font: var(--g-fort) var(--t-aide)/var(--i-serre) var(--mono); }
+.ecran-conso .cr-item:nth-child(n+4) .cp-nom { color: var(--pale); }
+.ecran-conso .cr-item:nth-child(n+4) .cp-haut b { color: var(--pale); font-weight: var(--g-moyen); }
+.ecran-conso .cr-item:nth-child(n+2) .cr-b { opacity: var(--o-discret); }
+/* 2026-11-03 : bureau, la page Usage utilise toute la largeur */
+@media (min-width: 1240px) {
+  .ecran-conso, .ecran-conso .jr-usage { max-width: none; }
+  .ecran-conso .jr-vue { gap: var(--f13); }
+}
+
+@media (max-width: 1099px) {
+  /* une seule zone qui défile : la page (os.css fixait la vue et en ajoutait une seconde) */
+  body.rb[data-vue="conso"] .rb-vue { position: static; overflow: visible; }
+  body[data-vue="conso"] .rb-cat > summary { min-height: var(--h-controle); }
+}

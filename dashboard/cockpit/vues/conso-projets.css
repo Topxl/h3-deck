@@ -1,0 +1,10 @@
+/* Carte « Où part la conso » (préfixe cp-). Toi = violet clair, automatique = gris pâle. */
+.cp-liste { display: flex; flex-direction: column; gap: var(--f8); margin: var(--f8) 0; }
+.cp-haut { display: flex; justify-content: space-between; gap: var(--f8); font-size: var(--t-aide); }
+.cp-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-barre { display: flex; margin-top: var(--f5); overflow: hidden; }
+.cp-barre i, .cp-leg i { display: block; height: 100%; }
+.cp-m { background: var(--viol); }
+.cp-a { background: var(--pale); opacity: var(--o-discret); }
+.cp-leg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--f3) var(--f13); font-size: var(--t-aide); color: var(--pale); }
+.cp-leg i { display: inline-block; width: 10px; height: 10px; border-radius: var(--f3); vertical-align: -1px; }

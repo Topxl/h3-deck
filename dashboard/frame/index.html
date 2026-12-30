@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src data: blob:; media-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<script src="bridge.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#0b0618">
+<title>QG for Hermes</title>
+<link rel="stylesheet" href="../cockpit/polices.css?v=20261024c">
+  <link rel="stylesheet" href="../cockpit/jetons.css">
+<link rel="stylesheet" href="../cockpit/os.css?v=20261229salons">
+<link rel="stylesheet" href="../cockpit/vues/taches.css?v=20261228t">
+
+<link rel="stylesheet" href="../cockpit/vues/modeles.css?v=20261228t">
+<link rel="stylesheet" href="../cockpit/vues/depenses-detail.css?v=20261228t">
+<link rel="stylesheet" href="../cockpit/vues/conso-projets.css?v=20261228t">
+<link rel="stylesheet" href="../cockpit/vues/conso-routines.css?v=20261229r">
+<link rel="stylesheet" href="../cockpit/vues/conso-chatgpt.css?v=20261228t">
+
+
+<link rel="stylesheet" href="../cockpit/vues/jours.css?v=20261228t">
+<link rel="stylesheet" href="../cockpit/vues/bulles.css?v=20261229r">
+
+<link rel="stylesheet" href="../cockpit/vues/map.css?v=20261230ac">
+<link rel="stylesheet" href="../cockpit/vues/fenetre.css?v=20261230sui" />
+
+
+
+
+
+
+<link rel="stylesheet" href="../cockpit/vues/carte-projet.css?v=20261230ac">
+<link rel="stylesheet" href="../cockpit/vues/logos-agents.css?v=20261230espace">
+<link rel="stylesheet" href="../cockpit/vues/cap-decision.css?v=20261229salons">
+
+<link rel="stylesheet" href="../cockpit/vues/cap-boucle.css?v=20261228voix">
+<link rel="stylesheet" href="../cockpit/vues/agents-missions.css?v=20261228t">
+<link rel="stylesheet" href="../cockpit/vues/chat.css?v=20261229ondes">
+
+
+<link rel="stylesheet" href="../cockpit/vues/qg.css?v=20261229salons">
+<link rel="stylesheet" href="../cockpit/systeme.css?v=20261229ligne">
+<link rel="stylesheet" href="../cockpit/bureau.css?v=20261228t">
+<link rel="stylesheet" href="../cockpit/signaux.css?v=20261228t">
+<link rel="stylesheet" href="../cockpit/verre.css">
+<link rel="stylesheet" href="../cockpit/mouvement.css">
+<script src="bootstrap-1.js"></script>
+<link rel="stylesheet" href="project-tree.css">
+</head>
+<body class="rb verre" data-source="/api/stack" data-api="/api">
+<script src="bootstrap-2.js"></script>
+<script type="application/json" id="noms-projets">{}</script>
+<script type="application/json" id="groupes-projets">{}</script>
+<script type="application/json" id="familles-projets">[]</script>
+<header class="rb-tete">
+  <a class="rb-retour ui-btn calme icone" href="/" aria-label="Back to dashboard" title="Back to dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></a>
+  <div class="rb-recherche" id="rb-recherche">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M20 20l-4-4"/></svg>
+    <input id="rb-recherche-champ" type="search" placeholder="Search" aria-label="Search QG" autocomplete="off" enterkeyhint="search">
+    <div class="rb-recherche-res" id="rb-recherche-res" hidden></div>
+  </div>
+  <button type="button" class="rb-menu ui-btn calme bascule" id="rb-menu" aria-label="Menu" title="Menu" aria-expanded="false" popovertarget="rb-menu-panneau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+  <div id="rb-menu-panneau" class="ui-options rb-menu-panneau ui-actions-menu" popover="auto" role="group" aria-label="Menu"></div>
+  <button type="button" class="tel-alimentation ui-btn calme bascule" id="tel-alimentation" aria-label="Shut down emulators" title="Shut down emulators" aria-expanded="false" popovertarget="tel-commandes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg><span>Emulators</span></button>
+  <div id="tel-commandes" class="ui-options tel-commandes ui-actions-menu" popover="auto" role="group" aria-label="Emulator shutdown">
+    <button type="button" class="ui-btn calme" data-eteindre="android">Shut down Android</button>
+    <button type="button" class="ui-btn calme" data-eteindre="iphone">Shut down iPhone</button>
+    <hr hidden>
+    <button type="button" class="ui-btn calme" data-eteindre="">Shut down all</button>
+    <p class="rb-note ko" role="status"></p>
+  </div>
+  <template id="modele-compte"><a class="ui-btn calme rb-nav rb-compte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 3-6 8-6s8 2 8 6"/></svg><span></span></a></template>
+  <button type="button" class="rb-perso-ico ui-btn calme bascule" id="rb-perso" title="Customize page" aria-label="Customize page" aria-expanded="false" popovertarget="rb-perso-panneau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg></button>
+  <section id="rb-perso-panneau" tabindex="-1" class="ui-options rb-perso-panneau" popover="auto" role="dialog" aria-labelledby="rb-perso-titre"></section>
+  <nav class="rb-onglets" id="rb-onglets" aria-label="Views">
+    <button type="button" class="ui-btn calme rb-nav" data-vue="lanceur" aria-label="Chat"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rb-bureau"><path d="M4 5h16v11H10l-5 4v-4H4z"/></g><g class="rb-mobile"><path d="M7 19 3 21l1.2-5A9 9 0 0 1 3 11.5C3 6.5 7 3 12 3s9 3.5 9 8.5S17 20 12 20a11 11 0 0 1-5-1Z"/><path d="M8 11.5h.3m3.55 0h.3m3.55 0h.3"/></g></svg><span class="rb-lib">Chat</span></button>
+    <button type="button" class="ui-btn calme rb-nav" data-vue="carte" aria-label="Activity"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rb-bureau"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></g><g class="rb-mobile"><rect x="3" y="3" width="7" height="7" rx="2.3"/><rect x="3" y="14" width="7" height="7" rx="2.3"/><rect x="14" y="14" width="7" height="7" rx="2.3"/><path d="M17.5 2.5Q18 6 21.5 6.5 18 7 17.5 10.5 17 7 13.5 6.5 17 6 17.5 2.5Z" fill="currentColor"/></g></svg><span class="rb-lib">Activity</span></button>
+    <button type="button" class="ui-btn calme rb-nav" data-vue="conso" aria-label="Spending"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rb-bureau"><path d="M5 20v-8M12 20V5M19 20v-5"/></g><g class="rb-mobile"><path d="M3 9C3 5 5 3 9 3h6q6 0 6 6v6q0 6-6 6H9q-6 0-6-6Z"/><path d="M7.5 16v-4m4.5 4V7.5m4.5 8.5v-6"/></g></svg><span class="rb-lib">Spending</span></button>
+    <button type="button" class="ui-btn calme rb-nav" data-vue="taches" aria-label="Tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2"/></svg><span class="rb-lib">Tasks</span></button>
+    <button type="button" class="ui-btn calme rb-nav" data-vue="configuration" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6m4 0h8M3 12h12m4 0h2M3 18h2m4 0h12"/><circle cx="11" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg><span class="rb-lib">Settings</span></button>
+    <button type="button" class="ui-btn calme rb-nav rb-coeur" data-vue="sante" aria-label="Health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="rb-lib">Health</span></button>
+  </nav>
+  <div class="rb-synchro" id="rb-synchro" role="status" title="loading" aria-label="loading"></div>
+</header>
+<aside id="po-bande" class="po-conteneur" aria-label="Spending categories" hidden></aside>
+<main id="rb-vue" class="rb-vue"><noscript><p class="rb-note">Enable JavaScript to open QG.</p></noscript></main>
+<script src="bootstrap-3.js"></script>
+<div id="rb-fiche" class="rb-fiche" hidden>
+  <div class="rb-fiche-fond" data-fermer="1"></div>
+  <section class="rb-fiche-boite" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rb-fiche-titre">
+    <button type="button" class="rb-fermer ui-btn calme icone" data-fermer="1" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div id="rb-fiche-corps"></div>
+  </section>
+</div>
+
+<script src="../cockpit/icones.js" defer></script>
+<script src="../cockpit/commun.js?v=20261229ondes" defer></script>
+<script src="../cockpit/mouvement.js" defer></script>
+<script src="../cockpit/poste.js?v=20261024c" defer></script>
+<script src="../cockpit/vues/briques.js?v=20261228t" defer></script>
+<script src="../cockpit/vues/panneaux.js?v=20261228t" defer></script>
+
+
+<script src="../cockpit/vues/depenses-detail.js?v=20261212" defer></script>
+<script src="../cockpit/vues/modeles.js?v=20261228t" defer></script>
+<script src="../cockpit/vues/conso-projets.js?v=20261228t" defer></script>
+<script src="../cockpit/vues/conso-routines.js?v=20261228t" defer></script>
+
+
+
+
+
+<script src="../cockpit/vues/configuration.js?v=20261229b" defer></script>
+
+
+
+<script src="../cockpit/vues/jours.js?v=20261228t" defer></script>
+
+<script src="../cockpit/vues/bulles.js?v=20261229r" defer></script>
+
+<script src="../cockpit/vues/fenetre.js?v=20261230sui" defer></script>
+
+
+
+
+
+
+
+<script src="../cockpit/vues/map.js?v=20261229salons" defer></script>
+
+<script src="../cockpit/vues/cap-boucle.js?v=20261228voir" defer></script>
+<script src="../cockpit/vues/carte-projet.js?v=20261230ac" defer></script>
+<script src="../cockpit/vues/cap-decision.js?v=20261228voir" defer></script>
+
+
+<script src="../cockpit/vues/chat-texte.js?v=20261229" defer></script>
+<script src="../cockpit/vues/agents-missions.js?v=20261224n" defer></script>
+
+<script src="../cockpit/vues/chat.js?v=20261229avis2" defer></script>
+
+
+
+
+<script src="usage.js" defer></script>
+<script src="tasks.js" defer></script>
+<script src="ideas.js" defer></script>
+<script src="project-tree.js" defer></script>
+<script src="health.js" defer></script>
+<script src="notifications.js" defer></script>
+<script src="../cockpit/app-os.js?v=20261229salons" defer></script>
+</body>
+</html>

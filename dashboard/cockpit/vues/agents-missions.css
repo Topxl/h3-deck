@@ -1,0 +1,148 @@
+/* Panneau Missions : posé hors de .rb-vue (fenêtre modale), il redessine donc boutons et replis avec les jetons communs. */
+.qgm-host { position: fixed; inset: 0 0 0 auto; z-index: 1200; display: block; box-sizing: border-box; width: min(440px, 94vw); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: var(--fond); color: var(--texte, var(--texte)); opacity: 1; visibility: visible; transform: none; transition: none; }
+.qgm-host[data-ouvert="0"] { visibility: hidden; pointer-events: none; transform: translateX(105%); }
+.qgm-host.qgm-host-expanded { inset: 0; width: 100vw; height: 100dvh; }
+.qgm-host > :not(.qgm-root) { display: none !important; }
+.qgm-root, .qgm-root * { box-sizing: border-box; }
+.qgm-root { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--fond); color: var(--texte, var(--texte)); font: var(--g-normal) var(--t-aide)/var(--i-corps) var(--sans); }
+.qgm-root [hidden] { display: none !important; }
+.qgm-root button { font: inherit; color: inherit; cursor: pointer; }
+.qgm-root button:disabled { cursor: wait; opacity: var(--o-discret); }
+.qgm-root :is(button, summary):focus-visible, .qgm-map:focus-visible { outline: var(--e-fort) solid var(--orange, var(--orange)); outline-offset: calc(-1 * var(--e-fort)); }
+
+/* En-tête, puis une bande : Liste ou Carte, Historique, nouvelle conversation. */
+.qgm-bar { flex: none; min-height: var(--h-controle, 44px); display: flex; align-items: center; gap: var(--f3); padding: 0 var(--f8) 0 var(--f13); border-block-end: var(--e-fin) solid var(--trait); }
+.qgm-titre { font-size: var(--t-corps); font-weight: var(--g-fort); white-space: nowrap; }
+.qgm-statut { flex: 1; min-width: 0; padding-inline-start: var(--f5); color: var(--pale); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qgm-bouton { min-width: var(--h-controle, 44px); min-height: var(--h-controle, 44px); text-align: start; touch-action: manipulation; overflow-wrap: anywhere; }
+.qgm-controles { flex: none; display: flex; align-items: center; gap: var(--f8); padding: var(--f3) var(--f13); border-block-end: var(--e-fin) solid var(--trait); overflow: hidden; }
+.qgm-controles .qgm-bouton { white-space: nowrap; }
+.qgm-vues { display: flex; box-shadow: inset 0 0 0 var(--e-fin) var(--trait); border-radius: var(--r-controle); }
+.qgm-new-conversation { margin-inline-start: auto; }
+.qgm-creation-erreur { margin: 0; padding: var(--f8) var(--f13); color: var(--c-panne); overflow-wrap: anywhere; }
+.qgm-board { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.qgm-decisions { flex: none; display: flex; gap: var(--f8); align-items: center; max-height: 100px; padding: var(--f8) var(--f13); border-block-end: var(--e-fin) solid var(--trait); overflow: auto; }
+.qgm-decisions > strong { white-space: nowrap; color: var(--orange); }
+
+/* Replis : titre puis chevron à droite, comme partout. */
+.qgm-root summary { display: flex; align-items: center; justify-content: space-between; gap: var(--f8); min-height: var(--h-controle, 44px); list-style: none; cursor: pointer; font-weight: var(--g-moyen); }
+.qgm-root summary::-webkit-details-marker { display: none; }
+.qgm-root summary::after, .qgm-chevron { content: ""; flex: none; display: inline-block; width: 6px; height: 6px; margin: 0 var(--f5); border-block-end: var(--e-fleche) solid var(--pale); border-inline-end: var(--e-fleche) solid var(--pale); transform: rotate(-45deg); }
+.qgm-root details[open] > summary::after, .qgm-projet[aria-expanded="true"] .qgm-chevron { transform: rotate(45deg); }
+
+/* Liste : une ligne par projet le long du temps. Hauteurs et colonne lues aussi par agents-missions.js (TRACE_H, MIN_ROW, labelWidth). */
+.qgm-map { --qgm-label: 112px; position: relative; flex: 1 1 auto; min-height: 120px; overflow: auto; touch-action: none; overscroll-behavior: contain; scrollbar-color: var(--trait2) transparent; }
+.qgm-canvas { position: relative; min-height: 100%; }
+.qgm-axis { position: sticky; top: 0; z-index: 3; height: var(--f34); border-block-end: var(--e-fin) solid var(--trait); background: var(--fond); color: var(--pale); }
+.qgm-axis-label { position: sticky; left: 0; z-index: 2; display: inline-flex; align-items: center; width: var(--qgm-label); height: var(--f34); padding-inline-start: var(--f13); background: var(--fond); }
+.qgm-tick { position: absolute; top: 0; height: var(--f34); padding: var(--f5) var(--f5) 0; border-inline-start: var(--e-fin) solid var(--trait); white-space: nowrap; }
+.qgm-tick-jour { color: var(--texte); font-weight: var(--g-fort); }
+.qgm-row { position: relative; min-height: 40px; border-block-end: var(--e-fin) solid var(--trait); overflow: clip; }
+.qgm-root .qgm-projet { position: sticky; left: 0; top: 0; z-index: 2; width: var(--qgm-label); height: 100%; max-height: 100%; padding: var(--f5) var(--f3) var(--f5) calc(var(--f13) + var(--qgm-depth, 0) * var(--f5)); border: 0; border-inline-end: var(--e-fin) solid var(--trait); border-radius: 0; background: var(--fond); font-weight: var(--g-moyen); line-height: var(--i-titre); text-align: start; }
+.qgm-root .qgm-cat-label { font-weight: var(--g-fort); }
+.qgm-projet .qgm-chevron { float: inline-end; margin-block-start: var(--f5); }
+.qgm-projet::after { content: attr(data-n); display: block; padding-inline-start: var(--f13); background: radial-gradient(circle at 4px 50%, var(--qgm-color, var(--pale)) 3.5px, transparent 4px); color: var(--pale); font-weight: var(--g-normal); }
+.qgm-task { position: absolute; z-index: 1; width: 210px; min-height: 64px; border: var(--e-fin) solid var(--trait); border-radius: var(--r-controle); background: var(--carte, var(--carte)); overflow: hidden; }
+.qgm-task-open { display: block; width: 100%; min-height: 64px; padding: var(--f5) var(--f8); border: 0; background: none; text-align: start; line-height: var(--i-corps); white-space: normal; overflow-wrap: anywhere; }
+.qgm-task-open small { display: block; font-size: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qgm-action, .qgm-responsable, .qgm-dependance, .qgm-date, .qgm-vide, .qgm-programme span { color: var(--pale); }
+.qgm-responsable, .qgm-dependance { display: block; padding: var(--f3) var(--f8); font-size: inherit; overflow-wrap: anywhere; }
+.qgm-task .qgm-step { display: block; width: 100%; max-width: 100%; min-height: var(--h-doigt); padding: var(--f3) var(--f8); border: 0; border-block-start: var(--e-fin) solid var(--trait); border-radius: 0; color: var(--pale); white-space: normal; }
+/* État : anneau vert = au travail, carré vert = fini, rouge = échec, tirets = arrêté. */
+.qgm-etat { font-weight: var(--g-moyen); }
+:is([data-etat="en_cours"], [data-etat="running"]) > .qgm-task-open .qgm-etat { color: var(--c-ok); }
+[data-etat="bloque"] > .qgm-task-open .qgm-etat { color: var(--c-attention); }
+:is([data-etat="echec"], [data-etat="echec_porte"]) > .qgm-task-open .qgm-etat { color: var(--c-panne); }
+.qgm-trace { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; gap: var(--f5); width: 44px; height: var(--h-doigt); padding: 0; border: 0; border-radius: var(--r-controle); background: none; touch-action: none; }
+.qgm-trace:hover { background: var(--s-creux); }
+.qgm-trace-dot { flex: none; width: 10px; height: 10px; border: var(--e-fort) solid var(--pale); border-radius: 50%; }
+.qgm-trace-label:empty { display: none; }
+.qgm-trace[data-etat="en_cours"] .qgm-trace-dot { border-color: var(--c-ok); }
+.qgm-trace:is([data-etat="valide"], [data-etat="validee"]) .qgm-trace-dot { border-color: var(--c-ok); border-radius: var(--f3); background: var(--c-ok); }
+.qgm-trace:is([data-etat="echec"], [data-etat="echec_porte"]) .qgm-trace-dot { border-color: var(--c-panne); }
+.qgm-trace:is([data-etat="arrete"], [data-etat="abandonne"]) .qgm-trace-dot { border-style: dashed; }
+.qgm-undated-lane { position: absolute; left: 0; width: 100%; height: 38px; pointer-events: none; }
+.qgm-trace-undated { position: sticky; left: calc(var(--qgm-label) + var(--f8)); width: max-content; max-width: calc(100vw - 112px); margin-inline-start: calc(var(--qgm-label) + var(--f8)); padding-inline: var(--f8); pointer-events: auto; justify-content: flex-start; }
+.qgm-now { position: absolute; top: var(--f34); bottom: 0; z-index: 1; width: 1px; background: var(--orange, var(--orange)); pointer-events: none; }
+.qgm-board .qgm-vide { margin: var(--f13); }
+.qgm-planifies { flex: none; max-height: 40%; padding: 0 var(--f13) env(safe-area-inset-bottom); border-block-start: var(--e-fin) solid var(--trait); overflow: auto; }
+.qgm-programme { margin: 0; padding: var(--f8) 0; border-block-start: var(--e-fin) solid var(--trait); }
+.qgm-programme span { display: block; }
+
+/* Détail d'une mission : des lignes et des filets, pas de boîte dans la boîte. */
+.qgm-detail { flex: 1; min-height: 0; padding: var(--f13) var(--f13) max(var(--f13), env(safe-area-inset-bottom)); overflow: auto; }
+.qgm-detail > h2 { margin: var(--f13) 0 var(--f8); font-size: var(--t-titre); font-weight: var(--g-fort); line-height: var(--i-titre); overflow-wrap: anywhere; }
+.qgm-detail p { margin: var(--f5) 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qgm-detail > .qgm-bouton { margin-inline-end: var(--f8); }
+.qgm-section { margin-block-start: var(--f13); padding-block: var(--f8); border-block-start: var(--e-fin) solid var(--trait); }
+.qgm-section h3 { margin: 0 0 var(--f5); font-size: var(--t-corps); font-weight: var(--g-fort); }
+.qgm-section > summary { font-size: var(--t-corps); font-weight: var(--g-fort); }
+.qgm-section :is(pre, code) { font-family: var(--mono); font-size: var(--t-aide); color: var(--pale); white-space: pre-wrap; overflow-wrap: anywhere; }
+.qgm-agent-branche { margin-inline-start: calc(var(--qgm-depth, 0) * var(--f13)); }
+.qgm-agent-branche > p { padding-inline: var(--f8); }
+.qgm-agent { width: 100%; border-color: transparent; }
+.qgm-agent[aria-expanded="true"] { background: var(--c-choisi); }
+.qgm-trace-entry { display: block; width: 100%; margin-block: var(--f8); }
+.qgm-trace-entry small { display: block; margin-block-start: var(--f3); font-size: inherit; }
+.qgm-preuve { padding-block: var(--f8); }
+.qgm-preuve > code { display: block; margin-block-end: var(--f8); }
+.qgm-erreur, .qgm-blocage { color: var(--c-panne); }
+
+/* Carte à zoom sémantique : bulles de catégorie puis de projet, racines nommées, enfants en couronne. Textes en coordonnées écran via --inv (13 px fixes). */
+.qgm-toile { position: relative; flex: 1 1 auto; min-height: 200px; display: flex; flex-direction: column; overflow: hidden; }
+.qgm-toile > svg { flex: 1; width: 100%; min-height: 0; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.qgm-toile > svg:active { cursor: grabbing; }
+.qgm-toile-legende { order: -1; flex: none; max-height: 50%; padding: 0 var(--f13); border-block-end: var(--e-fin) solid var(--trait); overflow: auto; }
+.qgm-toile-legende p { margin: 0 0 var(--f8); color: var(--pale); }
+.qgm-toile-cle::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: var(--f8); border-radius: 50%; background: var(--c); }
+.qgm-toile svg text { font-size: var(--t-aide); fill: var(--texte, var(--texte)); pointer-events: none; paint-order: stroke; stroke: var(--fond, var(--fond)); stroke-width: calc(1.5 * var(--e-fort))px; }
+.qgm-toile-inv { transform: scale(var(--inv, 1)); }
+.qgm-toile-fondu { transition: opacity var(--d-moyen), transform var(--d-moyen), visibility 0s; }
+.qgm-cache > .qgm-toile-fondu { opacity: 0; transform: scale(.4); visibility: hidden; transition: opacity var(--d-moyen), transform var(--d-moyen), visibility 0s var(--d-moyen); }
+.qgm-cache > .qgm-toile-fondu * { pointer-events: none; }
+.qgm-toile-gliens line, .qgm-toile-liens line { stroke: var(--trait2, var(--trait2)); stroke-width: var(--e-fleche); vector-effect: non-scaling-stroke; stroke-linecap: round; transition: opacity var(--d-moyen), visibility 0s; }
+:is(.qgm-toile-gliens, .qgm-toile-liens) line.qgm-cache { opacity: 0; visibility: hidden; transition: opacity var(--d-moyen), visibility 0s var(--d-moyen); }
+.qgm-toile-bulle { cursor: zoom-in; }
+.qgm-toile-zone { fill: color-mix(in srgb, var(--c) 14%, transparent); stroke: color-mix(in srgb, var(--c) 45%, transparent); stroke-width: var(--e-fin); vector-effect: non-scaling-stroke; transition: fill var(--d-moyen), stroke var(--d-moyen); }
+.qgm-toile-bulle.qgm-cache:not(.qgm-toile-ouvert) > .qgm-toile-zone { opacity: 0; pointer-events: none; }
+.qgm-toile-ouvert { cursor: inherit; }
+.qgm-toile-ouvert .qgm-toile-zone { fill: none; stroke: var(--trait); pointer-events: none; }
+.qgm-toile-anneau { fill: none; stroke: var(--c); stroke-width: calc(var(--inv, 1) * 3px); }
+.qgm-toile svg text:is(.qgm-toile-gnom, .qgm-toile-gsous, .qgm-toile-gnb) { stroke: none; }
+.qgm-toile svg text.qgm-toile-gnom { font-weight: var(--g-fort); }
+.qgm-toile svg text.qgm-toile-gsous { fill: var(--pale); }
+.qgm-toile-point { cursor: pointer; }
+.qgm-toile-cible { fill: transparent; }
+.qgm-toile-dot { fill: var(--c); }
+.qgm-toile-halo { fill: none; stroke: var(--c-ok, var(--vert)); stroke-width: var(--e-fleche); pointer-events: none; }
+.qgm-toile-point[data-etat=termine] > .qgm-toile-fondu { opacity: var(--o-doux); }
+.qgm-cache[data-etat=termine] > .qgm-toile-fondu { opacity: 0; }
+.qgm-toile-fiche { fill: var(--carte, var(--carte)); stroke: var(--trait2, var(--trait2)); stroke-width: var(--e-fin); }
+.qgm-toile-point[data-etat=echec] .qgm-toile-fiche { stroke: var(--c-panne); }
+.qgm-toile svg text.qgm-toile-racine { stroke: none; font-weight: var(--g-fort); }
+.qgm-toile-badge { display: none; cursor: zoom-in; }
+.qgm-toile-replie .qgm-toile-badge { display: inline; }
+.qgm-toile-badge line { stroke: var(--trait2, var(--trait2)); stroke-width: var(--e-fleche); }
+.qgm-toile-badge rect { fill: var(--trait2, var(--trait2)); }
+.qgm-toile svg .qgm-toile-badge text { stroke: none; font-weight: var(--g-fort); }
+.qgm-toile-sans-nom:not(.qgm-toile-lie) :is(.qgm-toile-fiche, text, .qgm-toile-badge) { display: none; }
+.qgm-toile-muet:not(.qgm-toile-lie) :is(.qgm-toile-fiche, .qgm-toile-inv > text) { display: none; }
+.qgm-toile-terne:not(.qgm-cache) > .qgm-toile-fondu { opacity: var(--o-eteint); }
+.qgm-toile svg text.qgm-toile-vide { fill: var(--pale); stroke: none; }
+.qgm-toile-choisi .qgm-toile-dot { stroke: var(--orange, var(--orange)); stroke-width: var(--e-fort); }
+.qgm-toile-focus .qgm-toile-point:not(.qgm-toile-lie):not(.qgm-cache) > .qgm-toile-fondu { opacity: .18; }
+.qgm-toile-focus .qgm-toile-liens line:not(.qgm-toile-lie):not(.qgm-cache) { opacity: .1; }
+.qgm-toile-focus .qgm-toile-liens line.qgm-toile-lie { stroke: var(--orange, var(--orange)); stroke-width: var(--e-fort); }
+.qgm-toile-info { position: absolute; left: var(--f8); right: var(--f8); bottom: var(--f8); max-height: 45%; padding: var(--f13); border: var(--e-fin) solid var(--trait); border-radius: var(--r-controle); background: var(--fond2, var(--fond2)); overflow: auto; overflow-wrap: anywhere; }
+.qgm-toile-info p { margin: var(--f3) 0 0; color: var(--pale); }
+.qgm-toile-actions { display: flex; gap: var(--f8); margin-block-start: var(--f8); }
+
+@media (max-width: 600px) {
+  .qgm-map { --qgm-label: 72px; }
+  .qgm-host { inset: 0; width: 100vw; }
+  .qgm-bar { padding-block-start: env(safe-area-inset-top); }
+  .qgm-bar .qgm-bouton:is([aria-label="Agrandir"], [aria-label="Réduire"]) { display: none !important; }
+  .qgm-root .qgm-projet { padding-inline: calc(var(--f5) + var(--qgm-depth, 0) * var(--f3)) 0; }
+  .qgm-axis-label { padding-inline-start: var(--f5); }
+}
+@media (prefers-reduced-motion: reduce) { .qgm-root * { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }

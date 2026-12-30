@@ -1,0 +1,78 @@
+/* Fenêtre commune (fenetre.js) : la toile se déplace sous les commandes du QG, avec les applis ouvertes dessus. */
+.rl-couche { position: absolute; inset: 0; overflow: clip; pointer-events: none; z-index: 2; }
+.rl-repere { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.rb .rl-fenetre {
+  position: absolute; pointer-events: auto; display: flex; flex-direction: column; overflow: hidden;
+  color: var(--texte); background: linear-gradient(145deg, var(--fond2), var(--fond));
+  border: var(--e-fin) solid var(--trait2); border-radius: var(--r-panneau);
+  box-shadow: 0 var(--f13) var(--f55) var(--voile); font: var(--g-normal) var(--t-corps)/var(--i-corps) var(--sans);
+  container-type: inline-size; isolation: isolate; overscroll-behavior: contain;
+}
+.rl-fenetre *, .rl-fenetre { box-sizing: border-box; }
+.rl-fenetre [hidden], .rl-fenetre :is(.rl-erreur,.rl-etapes):empty { display: none; }
+.rl-fenetre :focus-visible { outline: var(--e-fort) solid var(--orange); outline-offset: calc(-1 * var(--e-fort)); }
+.rl-fenetre :is(strong,b) { font-weight: var(--g-fort); }
+.rl-tete, .rl-ligne, .rl-zoom { display: flex; align-items: center; gap: var(--f8); }
+.rl-tete {
+  flex: none; touch-action: none; cursor: grab; user-select: none; padding: var(--f5) var(--f8) var(--f5) var(--f13);
+  background: var(--s-creux); border-bottom: var(--e-fin) solid var(--trait);
+}
+.rl-tete:active { cursor: grabbing; }
+.rl-tete strong { flex: 1; font-size: var(--t-titre); }
+.rl-tete > svg { color: var(--orange); }
+.rl-tete::after { content: ""; position: absolute; left: 42%; top: var(--f8); width: 16%; height: var(--f3); background: var(--trait2); border-radius: var(--r-rond); }
+.rl-corps { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--f8); padding: var(--f13) 0 0; }
+.rl-ligne > :is(button,a) { flex: none; white-space: nowrap; }
+.rl-ligne > :is(input:not([type=checkbox]),select) { min-width: 0; flex: 1; }
+.rl-barre { padding: 0 var(--f13); }
+.rl-fenetre :is(input:not([type=checkbox]), select, textarea) {
+  min-height: var(--h-controle); font: inherit; border: var(--e-fin) solid var(--trait2);
+  background: var(--s-creux); color: var(--texte); border-radius: var(--r-controle); padding: var(--f5) var(--f13);
+  width: 100%; text-overflow: ellipsis;
+}
+.rl-fenetre option { background: var(--fond2); color: var(--texte); }
+.rl-fenetre input::placeholder, .rl-fenetre textarea::placeholder { color: var(--pale); }
+.rl-fenetre textarea { min-height: var(--f89); resize: vertical; }
+.rl-fenetre .ui-segments { gap: var(--f2); border-radius: var(--bouton-arrondi); background: var(--s-tete); }
+.rl-fenetre .ui-segments button[aria-pressed="true"] { color: var(--sur-orange); background: var(--orange); }
+.rb .rl-fenetre .rl-taille { position: absolute; right: 0; bottom: 0; touch-action: none; cursor: nwse-resize; background: var(--fond2); }
+.rl-erreur, .rl-vide { padding: var(--f13); }
+.rl-erreur { color: var(--c-panne); }
+.rl-reduite .rl-tete::after { display: none; }
+.rb .rl-fenetre.rl-reduite { container-type: normal; }   /* largeur du nom */
+.rl-reduite .rl-tete { border-bottom: 0; cursor: pointer; white-space: nowrap; }
+.rl-couche.rl-derriere { z-index: 1; }
+.rb .rl-fenetre.rl-plein { inset: 0; border: 0; border-radius: 0; box-shadow: none; }
+.rl-plein > .rl-tete { cursor: auto; touch-action: auto; user-select: auto; }
+.rl-plein > .rl-tete::after { display: none; }
+.rl-plein > .rl-corps { padding: 0; }
+.rl-agrandie > .rl-repere { inset: 0; }
+.trajet:has(> .rl-agrandie:not([inert],.rl-derriere)) > :is(.arbre-corps,.fiche,.rl-derriere) { visibility: hidden; }
+
+@media (max-width: 1099px) {
+  /* Des noms, pas :not(.rb-onglets) : sinon chaque changement de la page en recalcule tous les éléments. */
+  body.rb:has(.trajet > .rl-agrandie:not([inert],.rl-derriere))
+    :is(.rb-retour, .rb-recherche, .rb-menu, .tel-alimentation, .rb-synchro, .mp-tete) { visibility: hidden; }
+}
+
+/* Téléphone sur la toile Activité */
+.tel .rl-tete::after { display: none; }
+.tel .rl-tete strong { font-size: var(--t-corps); }
+.tel-ecran { position: relative; width: 100%; aspect-ratio: 9 / 20; background: var(--fond); }
+.tel-ecran img { position: absolute; inset: 0; margin: auto; width: 100%; height: auto; max-height: 100%; touch-action: none; user-select: none; -webkit-touch-callout: none; }
+.tel-attente { position: absolute; inset: 0; display: grid; place-content: center; gap: var(--f13); text-align: center; padding: var(--f13); }
+.tel-nav { justify-content: space-evenly; gap: 0; background: var(--s-creux); }
+.tel .ui-btn { padding-inline: var(--f5); font-size: var(--t-aide); }
+
+/* Arrêt manuel depuis la barre du QG, même sans fenêtre sur la toile. */
+.rb .tel-alimentation { display: flex; gap: var(--f8); align-items: center; flex: none; color: var(--orange); }
+.tel-alimentation > svg { flex: none; width: var(--f21); height: var(--f21); }
+.tel-commandes p { padding-inline: var(--f13); }
+.tel-commandes p:empty { display: none; }
+@media (max-width: 1099px) {
+  body.rb .tel-alimentation { justify-content: center; width: var(--h-controle); padding: 0; background: var(--s-tete); }
+  .tel-alimentation > span { display: none; }
+}
+@media (min-width: 1100px) {
+  .rb .tel-alimentation { order: 1; justify-content: flex-start; padding-inline: var(--f8); }
+}

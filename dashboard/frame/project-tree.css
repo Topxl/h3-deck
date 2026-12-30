@@ -1,0 +1,30 @@
+.rl-fenetre > .hqg-project-tree {
+  display: block;
+  min-width: 0;
+  overflow: auto;
+  padding: var(--f13);
+  overflow-wrap: anywhere;
+}
+.hqg-project-tree[hidden] { display: none; }
+.hqg-project-tree :is(h2, h3, p, dl) { margin-block: 0 var(--f13); }
+.hqg-project-tree h3 { margin-top: var(--f21); }
+.hqg-project-tree dt { font-weight: 600; }
+.hqg-project-tree dd { margin: 0 0 var(--f8); white-space: pre-wrap; }
+.hqg-project-tree :is(input[type="search"], select) {
+  max-width: 100%;
+  min-width: 0;
+  padding: var(--f8);
+  border-radius: var(--f8);
+  font: inherit;
+}
+.hqg-project-tree input[type="search"] { width: 100%; margin-bottom: var(--f8); }
+.hqg-tree-actions, .hqg-tree-related { display: flex; flex-wrap: wrap; gap: var(--f8); align-items: center; }
+.hqg-tree-related details { flex-basis: 100%; }
+.hqg-tree-nodes { list-style: none; border-inline-start: 1px solid currentColor; margin: 0 0 0 var(--f5); padding-inline-start: var(--f8); }
+.hqg-tree-nodes.hqg-tree-no-indent { border-inline-start: 0; padding-inline-start: 0; }
+.hqg-project-tree summary { cursor: pointer; padding-block: var(--f5); }
+.hqg-tree-branch > summary { font-weight: 600; }
+.hqg-tree-conversation summary small { display: block; padding-inline-start: var(--f13); }
+.hqg-tree-conversation summary [data-state="actif"] { color: var(--actif, inherit); font-weight: 600; }
+.hqg-tree-result { white-space: pre-wrap; margin-top: var(--f8); }
+.hqg-tree-result:empty { display: none; }

@@ -2,7 +2,9 @@
 
 A [T3 Code](https://github.com/pingdotgg/t3code)-style workspace for Hermes Agent. Open your Hermes conversations by project, track model spending and pick up work on your phone or computer. Built independently by [HandsFold](https://handsfold.com/).
 
-![QG for Hermes, showing example projects for GitHub, Obsidian, Telegram and Home Assistant](docs/marketplace/gallery/cover.jpg)
+[![Watch the 28-second QG for Hermes demo](docs/screenshots/demo-poster.jpg)](https://github.com/Topxl/hermes-qg/releases/download/v0.5.6/hermes-qg-demo-en.mp4)
+
+[Watch the demo](https://github.com/Topxl/hermes-qg/releases/download/v0.5.6/hermes-qg-demo-en.mp4) · [Install QG](#install-in-one-command)
 
 ## Install in one command
 

@@ -171,7 +171,7 @@ function createCockpitActivity({ fetchJSON, getProjects, saveProject }) {
               conversation: session.id,
               projet: project.key,
               titre: qgTitle(session),
-              topic: "Chat du QG",
+              topic: "QG Chat",
               agent: "Hermes",
               modele: session.model || "",
               debut: cockpitTimestamp(session.turn_started_at),

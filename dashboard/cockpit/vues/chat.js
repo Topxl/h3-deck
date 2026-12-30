@@ -41,7 +41,13 @@
     return s;
   }
   /* Le logo du projet, sinon son initiale. */
-  function logoProjet(id, nom) {
+  function logoProjet(id, nom, brand) {
+    if (brand) {
+      const mark = el("span", "ch-logo");
+      mark.dataset.qgBrand = brand;
+      mark.setAttribute("aria-hidden", "true");
+      return mark;
+    }
     const image = window.LOGOS?.[id], s = el(image ? "img" : "span", "ch-logo");
     if (image) { s.src = "data:image/webp;base64," + image; s.alt = ""; } else s.dataset.initiale = nom[0].toUpperCase();
     return s;
@@ -1504,14 +1510,15 @@
       const items = [...par].map(([p, l]) => {
         l.sort((a, b) => prioritaire(b) - prioritaire(a));
         const nom = p === "*" ? "Pinned" : nomProjet(p), tout = S.tout.has(p) || !!S.cherche || p === "*", replie = S.replis.has(p) && !S.cherche;
+        const brand = window.QG_PROJECT_BRAND?.(S.liste.projets?.find(project => project.id === p)?.url);
         const enBrouillon = f => aBrouillon(String(f.id));
         const vus = l.filter((f, i) => f.id === S.fil || etatDe(f) || enBrouillon(f) || (!replie && (tout || i < PAR_PROJET)));
         if (replie) vus.sort((a, b) => enBrouillon(a) - enBrouillon(b));
         const caches = l.filter((f) => !vus.includes(f));
-        return { attente: l.some(prioritaire), k: "p" + p, s: JSON.stringify([vus.map((f) => [f.id, f.titre, f.moteur, f.modele, f.voie, f.source, dire(f), f.rappel, f.archive, f.id === S.fil]), l.length, tout, replie, nom]), faire: () => {
+        return { attente: l.some(prioritaire), k: "p" + p, s: JSON.stringify([vus.map((f) => [f.id, f.titre, f.moteur, f.modele, f.voie, f.source, dire(f), f.rappel, f.archive, f.id === S.fil]), l.length, tout, replie, nom, brand]), faire: () => {
           const g = el("section", "ch-projet ui-table"), t = el("div", "ch-projet-tete"), h = el("h2"), b = el("button", "ch-plier");
           b.type = "button"; b.dataset.act = "plier"; b.dataset.projet = p; b.setAttribute("aria-expanded", String(!replie));
-          b.append(icone("replier", "ch-chevron"), p === "*" ? icone("epingle") : logoProjet(p, nom), el("span", "", nom));
+          b.append(icone("replier", "ch-chevron"), p === "*" ? icone("epingle") : logoProjet(p, nom, brand), el("span", "", nom));
           if (replie && caches.length) b.append(el("span", "ch-compte", String(caches.length)));
           h.append(b); t.append(h);
           if (p && p !== "*" && !groupesChat[p]?.dossier) t.append(bouton("nouvelle", "New conversation in " + nom, { ico: "plus", classe: "calme", projet: p }));

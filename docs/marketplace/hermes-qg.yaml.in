@@ -1,12 +1,12 @@
 name: hermes-qg
 repo: https://github.com/@OWNER@/@REPO@
 sha: "@SHA@"
-description: A T3 Code-style workspace for Hermes Agent. Continue project chats on phone or desktop, track model spending, and check your setup with QG Doctor.
+description: A T3 Code-style workspace for Hermes Agent. See which agents are working, continue project chats on any screen, and check your setup with QG Doctor.
 maintainer: "@OWNER@"
 tier: community
 category: desktop
 requires_hermes: ">=1.1.2"
-version: "0.5.5"
+version: "0.5.6"
 title: QG for Hermes
 docs_url: https://github.com/@OWNER@/@REPO@
 platforms:
@@ -14,10 +14,10 @@ platforms:
 readme: true
 image: https://raw.githubusercontent.com/@OWNER@/@REPO@/@SHA@/docs/marketplace/gallery/cover.jpg
 screenshots:
-  - https://raw.githubusercontent.com/@OWNER@/@REPO@/@SHA@/docs/marketplace/gallery/project-chat.jpg
-  - https://raw.githubusercontent.com/@OWNER@/@REPO@/@SHA@/docs/marketplace/gallery/spending-and-health.jpg
   - https://raw.githubusercontent.com/@OWNER@/@REPO@/@SHA@/docs/screenshots/activity-canvas.png
   - https://raw.githubusercontent.com/@OWNER@/@REPO@/@SHA@/docs/screenshots/activity-phone.png
+  - https://raw.githubusercontent.com/@OWNER@/@REPO@/@SHA@/docs/marketplace/gallery/project-chat.jpg
+  - https://raw.githubusercontent.com/@OWNER@/@REPO@/@SHA@/docs/marketplace/gallery/spending-and-health.jpg
   - https://raw.githubusercontent.com/@OWNER@/@REPO@/@SHA@/docs/screenshots/chat.png
   - https://raw.githubusercontent.com/@OWNER@/@REPO@/@SHA@/docs/screenshots/settings.png
 known_issues:

@@ -247,7 +247,7 @@
           conversation: geste.fil, proposition: geste.question ? null : geste,
         }),
         detailAgent: (c, retour) => noeud("div", { class: "cap-corps-agent" },
-          noeud("p", {}, (lancee(c) ? lancee(c) + ". " : "") + ouvrier(c) + " fait le travail."),
+          noeud("p", {}, (lancee(c) ? lancee(c) + ". " : "") + ouvrier(c) + " is working."),
           noeud("p", {}, [c.ouvrir_topic && c.topic, c.fournisseur && "via " + via(c.fournisseur), c.source, c.action].filter(Boolean).join(" · ")),
           c.rattachement ? noeud("p", { class: "cap-absence" }, c.rattachement) : null,
           ...actionsTravail(c, true, retour)),

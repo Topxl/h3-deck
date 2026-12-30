@@ -28,16 +28,16 @@ Open **QG** in the Hermes Webapp or the classic Dashboard over HTTPS, or on loca
 - **Your ideas:** open a new round from your project notes and active Kanban tickets, leave feedback and explicitly start work in Chat.
 - **Spending:** see usage by model, day, project and routine. Check quota windows reported by configured providers.
 - **Tasks:** create a paused routine, edit its schedule and instructions, suspend or resume it, run it on demand and open its run history.
-- **Activity:** browse projects on the grid or canvas, attach project links, open the project tree and find older or archived conversations.
+- **Activity:** browse projects on the grid or canvas, expand active agent cards, attach project links, open the project tree and find older or archived conversations.
 - **Health:** check the gateway and the state of configured platforms. On first open, QG Doctor checks local profile storage and speech settings and runs a small, tool-free test with the connected Hermes model once available. The local repair also runs before a model is connected and prepares missing QG project and canvas tables. Health checks the responses from seven read routes and reports unreachable services, incomplete replies and settings that need attention.
 
-![Activity canvas with project cards](docs/screenshots/activity-canvas.png)
+![Activity canvas showing two example agents running, with the GitHub card expanded](docs/screenshots/activity-canvas.png)
 
 The gallery shows example projects and sample usage figures. The logos identify the apps in the examples. [GitHub](https://github.com/logos) · [Obsidian](https://obsidian.md/brand) · [Telegram](https://telegram.org/press) · [Home Assistant](https://www.home-assistant.io/)
 
 | Phone layout | Chat | Spending | Settings |
 | --- | --- | --- | --- |
-| ![Project icons on a phone](docs/screenshots/activity-phone.png) | ![A project conversation](docs/screenshots/chat.png) | ![Model usage and spending](docs/screenshots/spending.png) | ![Model and display settings](docs/screenshots/settings.png) |
+| ![Telegram agent card expanded on a phone](docs/screenshots/activity-phone.png) | ![A project conversation](docs/screenshots/chat.png) | ![Model usage and spending](docs/screenshots/spending.png) | ![Model and display settings](docs/screenshots/settings.png) |
 
 If QG helps with your Hermes workflow, open the [project on GitHub](https://github.com/Topxl/hermes-qg) and click **Star**, or visit [@Topxl](https://github.com/Topxl) and click **Follow**.
 

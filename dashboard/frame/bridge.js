@@ -7,6 +7,19 @@
   const ready = new Promise(resolve => { connect = resolve; });
   window.QG_HERMES = true;
   window.VUES = {};
+  const projectBrands = new Map([
+    ["github.com", "github"], ["docs.github.com", "github"],
+    ["obsidian.md", "obsidian"], ["help.obsidian.md", "obsidian"],
+    ["t.me", "telegram"], ["telegram.org", "telegram"],
+    ["home-assistant.io", "home-assistant"], ["my.home-assistant.io", "home-assistant"],
+  ]);
+  window.QG_PROJECT_BRAND = link => {
+    try {
+      const url = new URL(link);
+      if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return;
+      return projectBrands.get(url.hostname.replace(/^www\./, ""));
+    } catch { /* A project without a supported link keeps its initials. */ }
+  };
 
   window.addEventListener("message", function init(event) {
     if (event.source !== window.parent || event.origin !== location.origin

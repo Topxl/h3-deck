@@ -1124,7 +1124,7 @@
       return reste === titre ? titre : reste.charAt(0).toLocaleUpperCase("en") + reste.slice(1);
     }
     function tache(c, p) {
-      const chat = c.topic === "Chat du QG";
+      const chat = c.topic === "QG Chat" || c.topic === "Chat du QG";
       const nom = h("span", {class: chat ? "atlas-intitule atlas-intitule-chat" : "atlas-intitule"},
         chat ? logoAgent(c.travaille || c.agent) : null, txt(chat ? c.titre : sansProjet(c.titre, p), "atlas-quoi"), c.doute ? null : age(c.debut));
       const ouvert = tacheIci === c.id;
@@ -1145,7 +1145,7 @@
       const b = btn("", () => basculerAgents(q), "carte-noeud carte-point atlas-tache", { "data-agents": q.p.id, "aria-expanded": String(ouvert) });
       b.replaceChildren(h("span", { class: "atlas-tete" }, h("span", { class: "atlas-type" }, compte)),
         ...montres.map(c => {
-          const chat = c.topic === "Chat du QG";
+          const chat = c.topic === "QG Chat" || c.topic === "Chat du QG";
           return h("span", { class: "atlas-agent" }, !chat && lanceur(c) ? txt(lanceur(c) + " →", "atlas-type") : null,
             logoAgent(c.travaille || c.agent, chat ? null : c.modele), txt(chat ? c.titre : sansProjet(c.titre, q.p), "atlas-quoi"),
             c.doute ? txt("to confirm", "cap-age") : age(c.debut));
@@ -1414,7 +1414,7 @@
         const {p} = q, projet = projetDe(q);
         const {direct, menu} = triActif ? {} : ouvertureIcone(q, !projet && (destinationApp(q) || (p.ouvrir && p)));
         const app = direct?.href, choix = !triActif && !direct && (projet || menu);
-        const logo = p.site ? h("span", {class:"embleme"}, p.image()) : embleme(p);
+        const logo = embleme(p);
         const b = h(app ? "a" : "button", {class:"ui-btn projet-icone", "data-projet":p.id, title:court(p),
           "data-grand":grand(p) ? "" : null,
           "data-ouverture-directe":direct ? "" : null,
@@ -1456,7 +1456,7 @@
         e.currentTarget.setAttribute("aria-expanded", "true");
         if (!e.detail) panneau.querySelector("button").focus({preventScroll:true});
       };
-      const mini = membres.slice(0, 4).map(({p}) => p.site ? h("span", {class:"embleme"}, p.image()) : h("span", {"data-projet":p.id}, embleme(p)));
+      const mini = membres.slice(0, 4).map(({p}) => p.site ? embleme(p) : h("span", {"data-projet":p.id}, embleme(p)));
       return btn(h("span", {class:"mp-mini", "aria-hidden":"true"}, ...mini), ouvrir, "carte-noeud carte-point atlas-projet mp-pile" + (triActif ? " mp-editable" : ""),
         {"data-atlas":p.id, title:nom, "aria-expanded":String(dossierOuvert?.id === p.id), "aria-description":membres.length + (membres.length > 1 ? " items" : " item")}, txt(nom, "mp-nom"));
     }
@@ -2277,7 +2277,7 @@
         }, icone ? txt(court(p), "mp-nom") : court(p));
         if (p.site) {
           etatFenetre(b, direct);
-          b.prepend(h("span", {class: "embleme"}, p.image()));
+          b.prepend(embleme(p));
           b.title = p.alias[1];
           if (icone) { b.classList.add("projet-icone"); b.setAttribute("aria-label", court(p)); }
           else if (!p.ouvrir) b.append(h("small", {"aria-hidden": true}, "↗"));
@@ -2927,6 +2927,9 @@
       }, 4500);
     }
     function embleme(p) {
+      const brand = window.QG_PROJECT_BRAND?.(p.url || p.href);
+      if (brand) return h("span", { class: "embleme", "data-qg-brand": brand, "aria-hidden": true });
+      if (p.site) return h("span", { class: "embleme" }, p.image());
       const logo = window.LOGOS?.[p.id];
       if (logo) {
         const etiquette = h("span", { class: "embleme embleme-logo", "aria-hidden": true });

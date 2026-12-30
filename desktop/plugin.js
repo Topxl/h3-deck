@@ -1551,7 +1551,7 @@ function createCockpitChat({ profile, fetchJSON, storage, onComplete }) {
     const live = query ? [] : [...turns.keys()].filter(id => !rows.some(row => row.id === id));
     const fils = [...live, ...rows.map(row => row.id).filter(Boolean)].map(id => entry(id, membership.get(id)));
     return { fils: fils.filter(row => query || !row.archive),
-      projets: projects.map(project => ({ id: project.key, nom: project.name })), modeles: modelData.models };
+      projets: projects.map(project => ({ id: project.key, nom: project.name, url: project.url })), modeles: modelData.models };
   }
   function message(row, index) {
     if (!["user", "assistant"].includes(row.role) || row.display_kind === "hidden") return null;
@@ -2167,7 +2167,7 @@ function createCockpitActivity({ fetchJSON, getProjects, saveProject }) {
               conversation: session.id,
               projet: project.key,
               titre: qgTitle(session),
-              topic: "Chat du QG",
+              topic: "QG Chat",
               agent: "Hermes",
               modele: session.model || "",
               debut: cockpitTimestamp(session.turn_started_at),

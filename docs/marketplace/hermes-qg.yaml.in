@@ -1,7 +1,7 @@
 name: hermes-qg
 repo: https://github.com/@OWNER@/@REPO@
 sha: "@SHA@"
-description: Pick up your Hermes project chats on phone or desktop, track model spending, and check your setup with QG Doctor.
+description: A T3 Code-style workspace for Hermes Agent. Continue project chats on phone or desktop, track model spending, and check your setup with QG Doctor.
 maintainer: "@OWNER@"
 tier: community
 category: desktop

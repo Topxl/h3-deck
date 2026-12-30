@@ -1,8 +1,8 @@
 # QG for Hermes
 
-Open your Hermes conversations by project, track model spending and explore an infinite canvas or a phone-style app grid. Built by [HandsFold](https://handsfold.com/) for mobile and desktop browsers.
+A [T3 Code](https://github.com/pingdotgg/t3code)-style workspace for Hermes Agent. Open your Hermes conversations by project, track model spending and pick up work on your phone or computer. Built independently by [HandsFold](https://handsfold.com/).
 
-![QG for Hermes, showing example projects such as GitHub, Obsidian, and Telegram](docs/marketplace/gallery/cover.jpg)
+![QG for Hermes, showing example projects for GitHub, Obsidian, Telegram and Home Assistant](docs/marketplace/gallery/cover.jpg)
 
 ## Install in one command
 
@@ -33,7 +33,7 @@ Open **QG** in the Hermes Webapp or the classic Dashboard over HTTPS, or on loca
 
 ![Activity canvas with project cards](docs/screenshots/activity-canvas.png)
 
-The gallery shows example projects and sample usage figures. GitHub, Obsidian, and Telegram illustrate how you can label projects and save links. Their names identify the apps in the examples.
+The gallery shows example projects and sample usage figures. The logos identify the apps in the examples. [GitHub](https://github.com/logos) · [Obsidian](https://obsidian.md/brand) · [Telegram](https://telegram.org/press) · [Home Assistant](https://www.home-assistant.io/)
 
 | Phone layout | Chat | Spending | Settings |
 | --- | --- | --- | --- |

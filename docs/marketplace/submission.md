@@ -15,7 +15,7 @@
 
 Add QG for Hermes to the community plugin catalog
 
-QG is a responsive workspace by HandsFold. Resume project conversations, dictate or attach a photo in Chat, follow model spending and manage Hermes routines. Browse projects on a canvas or phone-style app grid. QG Doctor checks the active profile on first open. The entry pins the cover, gallery and README to the same commit as the plugin.
+QG brings a T3 Code-style project workspace to Hermes Agent. Resume project conversations, dictate or attach a photo in Chat, follow model spending and manage Hermes routines. Browse projects on a canvas or phone-style app grid. QG Doctor checks the active profile on first open. The entry pins the cover, gallery and README to the same commit as the plugin. The gallery uses official app marks as labels for example projects.
 
 **Data access and side effects**
 
@@ -50,11 +50,11 @@ These can reuse the existing Dashboard behavior. The host should continue to der
 
 **GitHub description**
 
-T3 Code-inspired dashboard for Hermes Agent. Project chat, model spending and an infinite canvas. Built by HandsFold.
+A T3 Code-style workspace for Hermes Agent. Project chat, model spending and an infinite canvas. Built by HandsFold.
 
 **Hermes community post**
 
-I built **QG for Hermes** so I can pick up a project conversation on my phone where I left off on my computer. It brings my project chats, model spending and routines together, with dictation, photo attachments and a first-run setup check.
+I built **QG for Hermes**, a T3 Code-style workspace for Hermes Agent. I can pick up a project conversation on my phone where I left off on my computer, with dictation, photo attachments, model spending and a first-run setup check.
 
 Open the [Hermes Market listing](https://hermesagent.com/marketplace/hermes-qg) and choose **Install**. Then open **QG** in your Hermes dashboard.
 

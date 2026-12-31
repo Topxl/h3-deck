@@ -178,7 +178,7 @@ function QgWorkspace({ profile }) {
   return h("div", { className: "hermes-qg" },
     h("header", { className: "hqg-header" },
       h("button", { type: "button", className: "hqg-brand", "aria-label": "H3 Deck", onClick: () => navigate("activity") },
-        h("span", { className: "hqg-brand-mark" }, h(QgIcon, { name: "apps", size: 17 })),
+        h("span", { className: "hqg-brand-mark", "aria-hidden": true }),
         h("span", null, "H3 Deck")),
       h("nav", { className: "hqg-nav", "aria-label": "H3 Deck" },
         ...links.map(([key, icon, label]) => h("button", {

@@ -1,3 +1,5 @@
+<img src="dashboard/pwa/icon.svg" width="96" alt="H3 Deck logo">
+
 # H3 Deck
 
 A [T3](https://github.com/pingdotgg/t3code)-inspired workspace for Hermes Agent. Open your Hermes conversations by project, track model spending and pick up work on your phone or computer. Built independently by [HandsFold](https://handsfold.com/).
